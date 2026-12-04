@@ -72,6 +72,12 @@ public final class PreloadService {
                 String chunk = text.substring(i, Math.min(text.length(), i + 512));
                 font.drawStringWithShadow(chunk, 0, 0, 0xFFFFFF);
             }
+            // Synthetic italic is much slower to rasterize than upright text,
+            // especially for CJK. Warm the same sample in italic and bold
+            // italic so the first italic page does not pop in glyph by glyph.
+            String plain = text.replace("\u00a7", "");
+            preloadStyled(font, plain, "\u00a7o");
+            preloadStyled(font, plain, "\u00a7l\u00a7o");
         } catch (Throwable failure) {
             MyMod.LOG.warn("预热失败", failure);
         } finally {
@@ -79,6 +85,15 @@ public final class PreloadService {
             GlStateDiagnostics.popAttrib("PreloadService");
         }
         MyMod.LOG.info("界面/字体预热完成，用时 {} ms", Long.valueOf(System.currentTimeMillis() - start));
+    }
+
+    /** Draws the sample with a persistent legacy style prefix to warm that face. */
+    private static void preloadStyled(FontRenderer font, String text, String prefix) {
+        font.getStringWidth(prefix + text);
+        for (int i = 0; i < text.length(); i += 512) {
+            String chunk = text.substring(i, Math.min(text.length(), i + 512));
+            font.drawStringWithShadow(prefix + chunk, 0, 0, 0xFFFFFF);
+        }
     }
 
     /** 样本：ASCII + 本模组 lang 资源里的字符 + 常用中文/符号。 */

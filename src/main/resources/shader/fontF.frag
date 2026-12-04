@@ -123,7 +123,10 @@ void main() {
         finalColor = vec4(Color.rgb, tex.a * Color.a);
         finalColor.rgb = rgb2hsv(finalColor.rgb);
         float originalValue = finalColor.b;
-        float brightnessWeight = smoothstep(0.35, 0.95, originalValue);
+        // Only lift near-white text. Applying the gain to saturated colours
+        // made dark blue/green collapse into their bright 16-colour variants.
+        float brightnessWeight = smoothstep(0.72, 1.0, originalValue)
+                * (1.0 - smoothstep(0.12, 0.45, finalColor.g));
         finalColor.b = mix(originalValue, originalValue * brightnessGain, brightnessWeight);
         finalColor.b = clamp(finalColor.b, 0.0, 1.0);
         finalColor.rgb = hsv2rgb(finalColor.rgb);

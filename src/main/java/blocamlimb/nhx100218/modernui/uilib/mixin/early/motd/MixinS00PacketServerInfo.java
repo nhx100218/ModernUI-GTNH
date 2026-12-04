@@ -141,6 +141,7 @@ public abstract class MixinS00PacketServerInfo implements RgbStatusPacket {
             FMLNetworkHandler.enhanceStatusQuery(json);
         } catch (Throwable failure) {
             MyMod.LOG.warn("Could not add the FML modinfo field to the status response", failure);
+            modernui$addModInfoFallback(json);
         }
 
         callbackInfo.cancel();
@@ -149,6 +150,25 @@ public abstract class MixinS00PacketServerInfo implements RgbStatusPacket {
         if (log) {
             MyMod.LOG.info("MOTD packet: wrote {} status component ({} chars)",
                     legacyColors != null ? "legacy+exact" : "RGB", Integer.valueOf(text.length()));
+        }
+    }
+
+    @Unique
+    private static void modernui$addModInfoFallback(JsonObject json) {
+        try {
+            JsonObject modInfo = new JsonObject();
+            modInfo.addProperty("type", "FML");
+            JsonArray modList = new JsonArray();
+            for (cpw.mods.fml.common.ModContainer mod : cpw.mods.fml.common.Loader.instance().getActiveModList()) {
+                JsonObject entry = new JsonObject();
+                entry.addProperty("modid", mod.getModId());
+                entry.addProperty("version", mod.getVersion());
+                modList.add(entry);
+            }
+            modInfo.add("modList", modList);
+            json.add("modinfo", modInfo);
+        } catch (Throwable failure) {
+            MyMod.LOG.warn("Could not build the fallback FML modinfo field", failure);
         }
     }
 }

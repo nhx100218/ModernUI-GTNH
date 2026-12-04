@@ -1,5 +1,6 @@
 package blocamlimb.nhx100218.modernui.uilib.client.motd;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.google.gson.JsonArray;
@@ -7,11 +8,17 @@ import com.google.gson.JsonArray;
 import net.minecraft.client.gui.FontRenderer;
 
 import blocamlimb.nhx100218.modernui.uilib.font.FontService;
+import blocamlimb.nhx100218.modernui.uilib.font.api.DefaultFontRendererAdapter;
+import blocamlimb.nhx100218.modernui.uilib.ui.text.TextContentMode;
 
 /**
  * Draws the server-list MOTD with per-glyph colours when the font runtime is
  * available. The font pipeline keeps per-call colours on both the GL and SDL
  * GPU backends, so the gradient is no longer limited to OpenGL.
+ *
+ * <p>The whole line is emitted as one rich-text call. Drawing glyph by glyph
+ * added a fresh inter-character gap for every call, which made 1.7.10 MOTDs
+ * look much wider than the 26.3 component renderer.</p>
  */
 public final class MotdGradientRenderer {
 
@@ -42,44 +49,83 @@ public final class MotdGradientRenderer {
         if (glyphs.isEmpty()) {
             return false;
         }
-        int cursor = x;
-        int lineY = y;
+        DefaultFontRendererAdapter adapter = DefaultFontRendererAdapter.getInstance();
+        if (adapter == null) {
+            return false;
+        }
         int line = 0;
+        int lineY = y;
         boolean drew = false;
+        List<MotdGradient.Glyph> lineGlyphs = new ArrayList<MotdGradient.Glyph>();
+        StringBuilder plain = new StringBuilder();
         for (MotdGradient.Glyph glyph : glyphs) {
             if (glyph.codePoint == '\n') {
+                if (lineGlyphs.isEmpty()) {
+                    if (++line >= maxLines) {
+                        break;
+                    }
+                    lineY += font.FONT_HEIGHT;
+                    continue;
+                }
+                drew |= drawLine(adapter, lineGlyphs, x, lineY);
+                lineGlyphs.clear();
+                plain.setLength(0);
                 if (++line >= maxLines) {
                     break;
                 }
-                cursor = x;
                 lineY += font.FONT_HEIGHT;
                 continue;
             }
             String character = new String(Character.toChars(glyph.codePoint));
-            StringBuilder styled = new StringBuilder(character.length() + 6);
-            if (glyph.bold) {
-                styled.append('\u00a7').append('l');
-            }
-            if (glyph.italic) {
-                styled.append('\u00a7').append('o');
-            }
-            if (glyph.underlined) {
-                styled.append('\u00a7').append('n');
-            }
-            styled.append(character);
-            int width = font.getStringWidth(styled.toString());
-            if (cursor + width > x + maxWidth && cursor > x) {
+            plain.append(character);
+            if (!lineGlyphs.isEmpty() && font.getStringWidth(plain.toString()) > maxWidth) {
+                drew |= drawLine(adapter, lineGlyphs, x, lineY);
+                lineGlyphs.clear();
+                plain.setLength(0);
+                plain.append(character);
                 if (++line >= maxLines) {
                     break;
                 }
-                cursor = x;
                 lineY += font.FONT_HEIGHT;
             }
-            // drawString returns the absolute end-x, not the glyph advance.
-            font.drawString(styled.toString(), cursor, lineY, 0xFF000000 | glyph.rgb, false);
-            cursor += width;
-            drew = true;
+            lineGlyphs.add(glyph);
+        }
+        if (!lineGlyphs.isEmpty() && line < maxLines) {
+            drew |= drawLine(adapter, lineGlyphs, x, lineY);
         }
         return drew;
+    }
+
+    private static boolean drawLine(DefaultFontRendererAdapter adapter, List<MotdGradient.Glyph> glyphs,
+            int x, int y) {
+        if (glyphs.isEmpty()) {
+            return false;
+        }
+        StringBuilder rich = new StringBuilder(glyphs.size() * 24);
+        for (MotdGradient.Glyph glyph : glyphs) {
+            rich.append("<color=#").append(String.format(java.util.Locale.ROOT, "%06x", glyph.rgb)).append('>');
+            if (glyph.bold) {
+                rich.append("<b>");
+            }
+            if (glyph.italic) {
+                rich.append("<i>");
+            }
+            if (glyph.underlined) {
+                rich.append("<u>");
+            }
+            rich.appendCodePoint(glyph.codePoint);
+            if (glyph.underlined) {
+                rich.append("</u>");
+            }
+            if (glyph.italic) {
+                rich.append("</i>");
+            }
+            if (glyph.bold) {
+                rich.append("</b>");
+            }
+            rich.append("</color>");
+        }
+        adapter.drawString(rich.toString(), x, y, 0xFFFFFFFF, false, TextContentMode.RICH_TAGS);
+        return true;
     }
 }

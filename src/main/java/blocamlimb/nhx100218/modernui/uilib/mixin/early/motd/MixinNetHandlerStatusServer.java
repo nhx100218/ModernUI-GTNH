@@ -37,6 +37,11 @@ public abstract class MixinNetHandlerStatusServer {
 
     @Inject(method = "processServerQuery", at = @At("HEAD"), cancellable = true)
     private void modernui$sendRgbStatus(C00PacketServerQuery packet, CallbackInfo callbackInfo) {
+        if (!ServerMotdService.hasProtocol(field_147313_b)) {
+            // Let the vanilla/MiniMOTD response through when a proxy hides the
+            // real handshake protocol.
+            return;
+        }
         ServerStatusResponse response = ServerMotdService.apply(
                 field_147314_a, field_147314_a.func_147134_at(),
                 ServerMotdService.protocolFor(field_147313_b));

@@ -1,5 +1,35 @@
 # CHANGELOG
 
+## [2.0.3] - 2026-12-04
+
+### English
+
+#### Changed
+
+- Smooth wheel scrolling now scales with event frequency and wheel delta; slow notches stay at 1x, rapid bursts reach 2.5x.
+- The 1.7.10 server-list gradient is drawn as one rich-text line per row instead of one `drawString` call per glyph, removing the extra inter-character spacing.
+- The font fragment shader applies `brightnessGain` only to near-white, low-saturation text so 16-colour dark/light pairs stay distinct.
+- Italic and bold-italic glyphs are pre-warmed during the loading screen.
+- Server MOTDs are left to MiniMOTD/vanilla when the handshake protocol is unknown; the manual status JSON now has a fallback FML `modinfo` block.
+
+#### Fixed
+
+- First MOTD render per server no longer pays the full glyph-layout cost on the render thread.
+
+### 中文
+
+#### 变更
+
+- 平滑滚轮会按连续事件频率和滚轮增量加速：单格慢滚保持 1x，快速连续滚动最高 2.5x。
+- 1.7.10 服务器列表渐变改为每行一次富文本绘制，不再逐字符 `drawString`，消除额外字间距。
+- 字体片元着色器只对接近白色、低饱和度的文字应用 `brightnessGain`，保持 16 色深/浅色可区分。
+- 斜体与粗斜体字形在加载界面预生成。
+- 无法获取握手协议时，服务端 MOTD 交给 MiniMOTD/原版处理；手写状态 JSON 增加 FML `modinfo` 兜底。
+
+#### 修复
+
+- 每个服务器首次渲染 MOTD 时不再把完整字形布局开销放在渲染线程上。
+
 ## [2.0.2] - 2026-11-28
 
 ### English

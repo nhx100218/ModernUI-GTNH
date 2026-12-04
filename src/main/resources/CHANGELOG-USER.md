@@ -4,6 +4,36 @@ This file is written for players. It is used by the in-game changelog, GitHub
 Release notes and the CurseForge file page. The detailed developer history is
 kept in `CHANGELOG.md`.
 
+## [2.0.3] - 2026-12-04
+
+### English
+
+#### Improved
+
+- Fast mouse-wheel scrolling now actually speeds up; a single slow notch still moves one step.
+- MiniMOTD gradients on 1.7.10 no longer have oversized gaps between characters.
+- Dark blue, blue, dark green and green text are easier to tell apart.
+- Italic text, including Chinese italic, is pre-warmed during loading so it no longer appears one glyph at a time.
+- Server MOTDs keep MiniMOTD's native gradient when the client version cannot be detected, and the server list now carries complete mod information.
+
+#### Fixed
+
+- The first MOTD shown for each server no longer causes a long rendering pause.
+
+### 中文
+
+#### 改进
+
+- 快速滚动鼠标滚轮时现在会真正加速；缓慢滚动一格仍然只移动一步。
+- 修复 1.7.10 下 MiniMOTD 渐变文字字符间距过大的问题。
+- 深蓝色、蓝色、深绿色、绿色现在更容易区分。
+- 斜体文字（包括中文斜体）会在加载阶段预先准备，不再一个字一个字慢慢出现。
+- 无法识别客户端版本时，服务端不再覆盖 MiniMOTD 原生渐变；服务器列表的模组信息也补全了。
+
+#### 修复
+
+- 每个服务器第一次显示 MOTD 时不再长时间卡顿。
+
 ## [2.0.2] - 2026-11-28
 
 ### English

@@ -58,13 +58,18 @@ public final class ServerMotdService {
         }
     }
 
-    /** Returns the handshake protocol, or 5 (1.7.10) when it was not recorded. */
+    /** Returns the handshake protocol, or -1 when it was not recorded. */
     public static int protocolFor(NetworkManager manager) {
         if (manager == null) {
-            return 5;
+            return -1;
         }
         Integer protocol = PROTOCOLS.get(manager);
-        return protocol == null ? 5 : protocol.intValue();
+        return protocol == null ? -1 : protocol.intValue();
+    }
+
+    /** Whether a handshake protocol was captured for this connection. */
+    public static boolean hasProtocol(NetworkManager manager) {
+        return manager != null && PROTOCOLS.containsKey(manager);
     }
 
     /** RGB component produced for a modern status response, or null. */
@@ -110,6 +115,12 @@ public final class ServerMotdService {
 
     public static ServerStatusResponse apply(MinecraftServer server, ServerStatusResponse response, int protocol) {
         if (!isEnabled() || response == null) {
+            return response;
+        }
+        // A proxy or a late handshake may leave the protocol unknown. In that
+        // case leave the server/MiniMOTD response untouched instead of
+        // guessing 1.7.10 and downgrading a modern client's gradient.
+        if (protocol < 0) {
             return response;
         }
         boolean hexColors = protocol >= HEX_COLOR_PROTOCOL;

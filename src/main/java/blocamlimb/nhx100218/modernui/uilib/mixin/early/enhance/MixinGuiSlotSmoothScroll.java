@@ -46,7 +46,7 @@ public abstract class MixinGuiSlotSmoothScroll {
     private int modernui$lastContentHeight = -1;
     private float modernui$lastApplied;
     private long modernui$lastWheelTime;
-    private float modernui$wheelMomentum;
+    private float modernui$wheelBurst;
 
     @Inject(method = "drawScreen", at = @At("HEAD"))
     private void modernui$animate(int mouseX, int mouseY, float partialTicks, CallbackInfo ci) {
@@ -54,8 +54,8 @@ public abstract class MixinGuiSlotSmoothScroll {
             return;
         }
         long now = Minecraft.getSystemTime();
-        if (now - modernui$lastWheelTime > 180L && modernui$wheelMomentum > 0.0F) {
-            modernui$wheelMomentum = Math.max(0.0F, modernui$wheelMomentum - 0.35F);
+        if (now - modernui$lastWheelTime > 220L) {
+            modernui$wheelBurst = 0.0F;
         }
         int contentHeight = getContentHeight();
         int max = Math.max(0, contentHeight - (bottom - top - 4));
@@ -103,17 +103,18 @@ public abstract class MixinGuiSlotSmoothScroll {
         int step = delta > 0 ? -1 : 1;
         int base = SmoothScrollConfig.listAmount > 0 ? SmoothScrollConfig.listAmount : 40;
         long now = Minecraft.getSystemTime();
-        long elapsed = modernui$lastWheelTime == 0L ? 1000L : now - modernui$lastWheelTime;
+        long elapsed = modernui$lastWheelTime == 0L ? Long.MAX_VALUE : now - modernui$lastWheelTime;
         modernui$lastWheelTime = now;
-        // Fast repeated wheel events build momentum; one large OS wheel delta
-        // also scrolls farther. This makes the wheel speed actually matter.
-        float burst = elapsed < 90L ? 1.6F : 1.0F;
-        if (elapsed < 35L) {
-            burst = 2.4F;
+        // Wheel events repeat much faster than the OS notch interval when the
+        // user spins the wheel quickly. Build a short-lived burst counter and
+        // use it as a speed multiplier; a slow single notch stays 1x.
+        if (elapsed > 220L) {
+            modernui$wheelBurst = 0.0F;
         }
+        modernui$wheelBurst = Math.min(4.0F, modernui$wheelBurst + 1.0F);
+        float acceleration = 1.0F + Math.min(1.5F, (modernui$wheelBurst - 1.0F) * 0.5F);
         float deltaScale = Math.max(1.0F, Math.min(3.0F, Math.abs(delta) / 120.0F));
-        modernui$wheelMomentum = Math.min(4.0F, modernui$wheelMomentum + burst);
-        int amount = Math.round(base * deltaScale * Math.min(3.0F, 1.0F + modernui$wheelMomentum * 0.25F));
+        int amount = Math.round(base * deltaScale * acceleration);
         modernui$addTarget(step * amount);
         return 0;
     }

@@ -127,6 +127,10 @@ public class ConfigScreen extends AbstractSceneHostWidget {
     private boolean smoothScrollRunning;
     /** 当前滚轮动画最终目标，用于忽略 authority bind 对同一目标的立即回写。 */
     private int smoothScrollTarget;
+    /** 上一次滚轮事件时间，用于速度加速。 */
+    private long lastWheelTime;
+    /** 连续滚轮事件计数；慢速滚动重置为 0。 */
+    private float wheelBurst;
     /** 标题条节点 */
     private SceneNode titleBar;
     /** 状态摘要条节点 */
@@ -521,7 +525,17 @@ public class ConfigScreen extends AbstractSceneHostWidget {
         int currentTarget = scrollIntentPending
                 ? pendingScrollTarget
                 : (smoothScrollRunning ? smoothScrollTarget : activeScroll.get().intValue());
-        int target = clampScrollOffset(currentTarget - wheelDelta);
+        long now = System.currentTimeMillis();
+        long elapsed = lastWheelTime == 0L ? Long.MAX_VALUE : now - lastWheelTime;
+        lastWheelTime = now;
+        if (elapsed > 220L) {
+            wheelBurst = 0.0F;
+        }
+        wheelBurst = Math.min(4.0F, wheelBurst + 1.0F);
+        float acceleration = 1.0F + Math.min(1.5F, (wheelBurst - 1.0F) * 0.5F);
+        float deltaScale = Math.max(1.0F, Math.min(3.0F, Math.abs(wheelDelta) / 120.0F));
+        int scaledDelta = Math.round(wheelDelta * acceleration * deltaScale);
+        int target = clampScrollOffset(currentTarget - scaledDelta);
         if (target == currentTarget) {
             return false;
         }
