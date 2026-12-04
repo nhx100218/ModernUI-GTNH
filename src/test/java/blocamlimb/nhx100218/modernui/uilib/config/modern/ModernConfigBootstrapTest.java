@@ -211,8 +211,8 @@ public class ModernConfigBootstrapTest {
         assertEquals("brightnessGain 默认 2.0", 2.0, FontConfig.brightnessGain, 0.0);
         assertEquals("spaceWidth 默认 4.0", 4.0, FontConfig.spaceWidth, 0.0);
         assertEquals("characterSpacing 默认 0.1", 0.1, FontConfig.characterSpacing, 0.0);
-        assertEquals("shadowOffsetX 默认 0.5", 0.5, FontConfig.shadowOffsetX, 0.0);
-        assertEquals("shadowOffsetY 默认 0.5", 0.5, FontConfig.shadowOffsetY, 0.0);
+        assertEquals("shadowOffsetX 默认 1.0", 1.0, FontConfig.shadowOffsetX, 0.0);
+        assertEquals("shadowOffsetY 默认 1.0", 1.0, FontConfig.shadowOffsetY, 0.0);
         assertEquals("renderOffset 默认 0.0", 0.0, FontConfig.renderOffset, 0.0);
         assertEquals("smoothRangeMin 默认 0.0", 0.0, FontConfig.smoothRangeMin, 0.0);
         assertEquals("smoothRangeMax 默认 0.9", 0.9, FontConfig.smoothRangeMax, 0.0);

@@ -208,8 +208,8 @@ public class ConfigValueBridgeTest {
         assertEquals(2.0, FontConfig.brightnessGain, 0.0);
         assertEquals(4.0, FontConfig.spaceWidth, 0.0);
         assertEquals(0.1, FontConfig.characterSpacing, 0.0);
-        assertEquals(0.5, FontConfig.shadowOffsetX, 0.0);
-        assertEquals(0.5, FontConfig.shadowOffsetY, 0.0);
+        assertEquals(1.0, FontConfig.shadowOffsetX, 0.0);
+        assertEquals(1.0, FontConfig.shadowOffsetY, 0.0);
         assertEquals(0.0, FontConfig.renderOffset, 0.0);
         assertEquals(0.0, FontConfig.smoothRangeMin, 0.0);
         assertEquals(0.9, FontConfig.smoothRangeMax, 0.0);
