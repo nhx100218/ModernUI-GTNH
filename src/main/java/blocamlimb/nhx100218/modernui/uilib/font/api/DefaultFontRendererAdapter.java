@@ -558,6 +558,45 @@ public class DefaultFontRendererAdapter implements FontRendererAdapter {
         }
     }
 
+    /**
+     * Submits low-priority glyph demand for a warm-up sample without drawing
+     * anything. This keeps the expensive font matching/rasterisation on the
+     * worker pool instead of blocking the render thread (and its upload pump)
+     * for several seconds during world load.
+     *
+     * @param texts     plain sample strings; legacy {@code §} codes are skipped
+     * @param fontType  face to warm (normal, bold, italic or bold italic)
+     */
+    public void publishWarmupTextDemand(List<String> texts, FontType fontType) {
+        if (texts == null || texts.isEmpty() || fontType == null) {
+            return;
+        }
+        FontService fontService = FontService.getInstance();
+        synchronized (fontService) {
+            initializeForRender(fontService);
+            FontRuntimeSettings settings = fontService.getRuntimeSettings();
+            GlyphRuntimeTablesView tables = fontService.getGlyphRuntimeTablesView();
+            int runtimeVersion = tables.getRuntimeVersion();
+            int glyphSize = settings.getGlyphSize();
+            Set<Long> submittedDemands = new HashSet<Long>();
+            for (String text : texts) {
+                if (text == null || text.isEmpty()) {
+                    continue;
+                }
+                for (int index = 0; index < text.length();) {
+                    int codepoint = text.codePointAt(index);
+                    index += Character.charCount(codepoint);
+                    if (codepoint == '\u00a7' && index < text.length()) {
+                        index += Character.charCount(text.codePointAt(index));
+                        continue;
+                    }
+                    submitDemandIfNeeded(fontService, tables, runtimeVersion, glyphSize, codepoint, fontType,
+                            GlyphGenerationPriority.LOW, submittedDemands);
+                }
+            }
+        }
+    }
+
     @Override
     public int getStringWidth(String text) {
         return getStringWidth(text, TextContentMode.MINECRAFT_FORMATTED);
@@ -1521,12 +1560,19 @@ public class DefaultFontRendererAdapter implements FontRendererAdapter {
 
     private void submitVisibleDemandIfNeeded(FontService fontService, GlyphRuntimeTablesView tables,
             int runtimeVersion, int glyphSize, int codepoint, FontType fontType, Set<Long> submittedDemands) {
+        submitDemandIfNeeded(fontService, tables, runtimeVersion, glyphSize, codepoint, fontType,
+                GlyphGenerationPriority.HIGH, submittedDemands);
+    }
+
+    private void submitDemandIfNeeded(FontService fontService, GlyphRuntimeTablesView tables, int runtimeVersion,
+            int glyphSize, int codepoint, FontType fontType, GlyphGenerationPriority priority,
+            Set<Long> submittedDemands) {
         if (!requiresGlyphDemand(tables, codepoint, fontType)
                 || !submittedDemands.add(Long.valueOf(packDemandKey(codepoint, fontType)))) {
             return;
         }
         fontService.submitGlyphGeneration(new GlyphGenerationTask(runtimeVersion, codepoint, fontType, glyphSize,
-                GlyphGenerationPriority.HIGH));
+                priority));
     }
 
     private boolean requiresGlyphDemand(GlyphRuntimeTablesView tables, int codepoint, FontType fontType) {

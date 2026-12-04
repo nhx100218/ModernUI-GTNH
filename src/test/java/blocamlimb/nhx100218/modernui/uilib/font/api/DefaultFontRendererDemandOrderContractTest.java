@@ -36,7 +36,7 @@ public class DefaultFontRendererDemandOrderContractTest {
     public void preparationAndDrawAreCpuOnlyWithoutMidDrawUpload() throws IOException {
         String source = source();
         String preparation = methodBody(source, "private PreparedText prepareTextDemand(");
-        String publication = methodBody(source, "private void submitVisibleDemandIfNeeded(");
+        String publication = methodBody(source, "private void submitDemandIfNeeded(");
         String draw = methodBody(source, "private int drawPreparedText(");
         String drawHot = methodBody(source, "private int drawPreparedTextIntoCollector(");
         String initialization = methodBody(source, "private void initializeForRender(");
