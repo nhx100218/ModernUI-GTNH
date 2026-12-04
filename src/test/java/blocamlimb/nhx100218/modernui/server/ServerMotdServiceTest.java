@@ -54,6 +54,8 @@ public class ServerMotdServiceTest {
         ServerStatusResponse response = ServerMotdService.apply(null, new ServerStatusResponse(), 800);
         JsonObject description = ServerMotdService.directDescription(response);
         assertNotNull("1.16+ must receive a component description", description);
+        assertNotNull("modern clients must see a modern protocol version", response.func_151322_c());
+        assertEquals(800, response.func_151322_c().func_151304_b());
         JsonArray extra = description.getAsJsonArray("extra");
         assertEquals(2, extra.size());
         assertEquals("A", extra.get(0).getAsJsonObject().get("text").getAsString());

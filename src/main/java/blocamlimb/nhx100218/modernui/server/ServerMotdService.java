@@ -130,6 +130,15 @@ public final class ServerMotdService {
         // leak into another client's response.
         ServerStatusResponse out = new ServerStatusResponse();
         out.func_151321_a(response.func_151322_c());
+        if (hexColors) {
+            // A 1.7.10 server reached through ViaProxy still reports protocol
+            // 5. Modern clients then choose the legacy server-list renderer
+            // and ignore the RGB component. Report the client's own protocol
+            // for this response so the modern MOTD renderer is used.
+            String name = response.func_151322_c() == null
+                    ? "1.7.10" : response.func_151322_c().func_151303_a();
+            out.func_151321_a(new ServerStatusResponse.MinecraftProtocolVersionIdentifier(name, protocol));
+        }
         if (server != null) {
             out.func_151319_a(
                     new ServerStatusResponse.PlayerCountData(

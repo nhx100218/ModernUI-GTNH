@@ -80,20 +80,23 @@ public abstract class MixinS00PacketServerInfo implements RgbStatusPacket {
                     Boolean.valueOf(rgb != null), Boolean.valueOf(legacyColors != null),
                     Integer.valueOf(System.identityHashCode(this)));
         }
-        if (rgb == null && legacyColors == null) {
+        if (rgb != null) {
+            // Modern clients: let the normal ServerStatusResponse serializer run.
+            // MixinServerStatusResponseSerializer replaces `description` with the
+            // RGB component there. The old packet-level manual JSON was needed
+            // for legacy clients but made some 1.16+ clients ignore the MOTD.
+            return;
+        }
+        if (legacyColors == null) {
             return;
         }
 
         JsonObject json = new JsonObject();
-        if (rgb != null) {
-            json.add("description", rgb);
-        } else {
-            IChatComponent description = field_149296_b == null ? null : field_149296_b.func_151317_a();
-            JsonElement legacyDescription = description == null
-                    ? new JsonParser().parse("\"\"")
-                    : new JsonParser().parse(IChatComponent.Serializer.func_150696_a(description));
-            json.add("description", legacyDescription);
-        }
+        IChatComponent description = field_149296_b == null ? null : field_149296_b.func_151317_a();
+        JsonElement legacyDescription = description == null
+                ? new JsonParser().parse("\"\"")
+                : new JsonParser().parse(IChatComponent.Serializer.func_150696_a(description));
+        json.add("description", legacyDescription);
 
         ServerStatusResponse.PlayerCountData players = field_149296_b == null
                 ? null : field_149296_b.func_151318_b();
