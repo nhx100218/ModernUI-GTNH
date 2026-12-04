@@ -244,19 +244,17 @@ public final class ServerMotdService {
         String text = legacy2.isEmpty() ? legacy1 : legacy1 + "\n" + legacy2;
         String legacy = LegacyMotdText.MARKER + text;
         JsonObject description = hexColors ? LegacyMotdText.renderJson(raw1, raw2) : null;
-        // The exact colours travel in a separate status field, not inside the
-        // legacy description. Vanilla 1.7.10 ignores it, so the description
-        // stays exactly the normal 16-colour MOTD and cannot break server-list
-        // pinging; ModernUI's client reads the field and draws the gradient.
+        // Exact per-glyph colours are useful to both paths: the legacy
+        // description for 1.7.10 and the component for modern clients. Some
+        // modern server-list renderers also read this field, and vanilla
+        // clients simply ignore it.
         JsonArray legacyColors = null;
-        if (!hexColors) {
-            try {
-                legacyColors = LegacyMotdText.exactColors(raw1, raw2);
-            } catch (Throwable failure) {
-                // A broken/unsupported tag must never take down the status
-                // ping; vanilla clients still get the legacy fallback.
-                MyMod.LOG.warn("MOTD exact-colour payload failed; falling back to legacy colours", failure);
-            }
+        try {
+            legacyColors = LegacyMotdText.exactColors(raw1, raw2);
+        } catch (Throwable failure) {
+            // A broken/unsupported tag must never take down the status ping;
+            // vanilla clients still get the legacy fallback.
+            MyMod.LOG.warn("MOTD exact-colour payload failed; falling back to legacy colours", failure);
         }
         return new Selection(legacy, description, legacyColors, icon);
     }

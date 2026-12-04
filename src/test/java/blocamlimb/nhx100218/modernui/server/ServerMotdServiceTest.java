@@ -62,6 +62,8 @@ public class ServerMotdServiceTest {
         assertEquals("#0000ff", extra.get(1).getAsJsonObject().get("color").getAsString());
         assertTrue("legacy fallback must stay available",
                 response.func_151317_a().getUnformattedText().contains("\u00a7r"));
+        assertNotNull("modern clients also receive the exact-colour field",
+                ServerMotdService.legacyColors(response));
     }
 
     @Test
