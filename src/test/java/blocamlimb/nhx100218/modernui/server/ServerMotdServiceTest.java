@@ -54,8 +54,7 @@ public class ServerMotdServiceTest {
         ServerStatusResponse response = ServerMotdService.apply(null, new ServerStatusResponse(), 800);
         JsonObject description = ServerMotdService.directDescription(response);
         assertNotNull("1.16+ must receive a component description", description);
-        assertNotNull("modern clients must see a modern protocol version", response.func_151322_c());
-        assertEquals(800, response.func_151322_c().func_151304_b());
+        assertNull("the real 1.7.10 version must be preserved", response.func_151322_c());
         JsonArray extra = description.getAsJsonArray("extra");
         assertEquals(2, extra.size());
         assertEquals("A", extra.get(0).getAsJsonObject().get("text").getAsString());
@@ -82,6 +81,50 @@ public class ServerMotdServiceTest {
         assertTrue(legacy.contains("\u00a7"));
         assertTrue(legacy.contains("A"));
         assertTrue(legacy.contains("B"));
+    }
+
+    @Test
+    public void modernStatusDropsTheFmlModListFirst() {
+        JsonObject json = new JsonObject();
+        json.addProperty("description", "hello");
+        JsonObject modInfo = new JsonObject();
+        modInfo.addProperty("type", "FML");
+        JsonArray modList = new JsonArray();
+        for (int i = 0; i < 500; i++) {
+            JsonObject mod = new JsonObject();
+            mod.addProperty("modid", "mod" + i);
+            mod.addProperty("version", "1.0.0");
+            modList.add(mod);
+        }
+        modInfo.add("modList", modList);
+        json.add("modinfo", modInfo);
+        json.addProperty("favicon", "data:image/png;base64," + repeat('A', 20000));
+
+        ServerMotdService.fitStatusJson(json, false);
+
+        assertFalse("modern clients cannot join a 1.7.10 server anyway", json.has("modinfo"));
+        assertTrue(json.has("description"));
+        assertTrue("the packet must fit the 1.7.10 32 KiB limit",
+                ServerMotdService.utf8Length(json.toString()) <= ServerMotdService.MAX_STATUS_BYTES);
+    }
+
+    @Test
+    public void oversizedStatusDropsTheFavicon() {
+        JsonObject json = new JsonObject();
+        json.addProperty("description", "hello");
+        json.addProperty("favicon", "data:image/png;base64," + repeat('A', 40000));
+
+        ServerMotdService.fitStatusJson(json, true);
+
+        assertFalse("the icon is cosmetic and must not break the status packet", json.has("favicon"));
+        assertTrue(json.has("description"));
+        assertTrue(ServerMotdService.utf8Length(json.toString()) <= ServerMotdService.MAX_STATUS_BYTES);
+    }
+
+    private static String repeat(char value, int count) {
+        char[] chars = new char[count];
+        java.util.Arrays.fill(chars, value);
+        return new String(chars);
     }
 
     @Test

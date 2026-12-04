@@ -34,8 +34,22 @@ public abstract class MixinServerStatusResponseSerializer {
             return;
         }
         JsonElement result = callbackInfo.getReturnValue();
-        if (result instanceof JsonObject) {
-            ((JsonObject) result).add("description", description);
+        if (!(result instanceof JsonObject)) {
+            return;
+        }
+        JsonObject json = (JsonObject) result;
+        json.add("description", description);
+        // The FML mod list is only useful to a 1.7.10 client that can join the
+        // server; for modern clients it can push the status JSON over the
+        // 32 KiB packet limit and make them fall back to the legacy ping.
+        ServerMotdService.fitStatusJson(json, false);
+        if (ServerMotdService.utf8Length(json.toString()) > ServerMotdService.MAX_STATUS_BYTES) {
+            // Last resort: the legacy §x string is far smaller than the
+            // per-glyph component and modern clients still parse its colours.
+            String compact = ServerMotdService.modernText(response);
+            if (compact != null) {
+                json.addProperty("description", compact);
+            }
         }
     }
 }

@@ -147,12 +147,14 @@ public abstract class MixinS00PacketServerInfo implements RgbStatusPacket {
             modernui$addModInfoFallback(json);
         }
 
+        ServerMotdService.fitStatusJson(json, true);
         callbackInfo.cancel();
         String text = json.toString();
         data.writeStringToBuffer(text);
         if (log) {
-            MyMod.LOG.info("MOTD packet: wrote {} status component ({} chars)",
-                    legacyColors != null ? "legacy+exact" : "RGB", Integer.valueOf(text.length()));
+            MyMod.LOG.info("MOTD packet: wrote {} status component ({} chars, {} bytes)",
+                    legacyColors != null ? "legacy+exact" : "RGB",
+                    Integer.valueOf(text.length()), Integer.valueOf(ServerMotdService.utf8Length(text)));
         }
     }
 
