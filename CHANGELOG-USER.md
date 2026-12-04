@@ -19,6 +19,7 @@ kept in `CHANGELOG.md`.
 #### Fixed
 
 - The first MOTD shown for each server no longer causes a long rendering pause.
+- The loading-screen font warm-up no longer freezes the game for several seconds or leaves UI text blank. Glyph preparation now runs on a background worker.
 - Modern clients (1.16+) receive the MiniMOTD RGB gradient again. The server no longer lets the status response exceed the packet size limit and silently fall back to the old 16-colour MOTD.
 
 ### 中文
@@ -34,6 +35,7 @@ kept in `CHANGELOG.md`.
 #### 修复
 
 - 每个服务器第一次显示 MOTD 时不再长时间卡顿。
+- 加载界面的字体预热不再导致游戏卡死数秒或让界面文字空白；字形准备改为在后台线程执行。
 - 现代客户端（1.16+）重新可以显示 MiniMOTD 的 RGB 渐变；服务端不再让状态响应超过数据包大小限制而退回旧的 16 色 MOTD。
 
 ## [2.0.2] - 2026-11-28
