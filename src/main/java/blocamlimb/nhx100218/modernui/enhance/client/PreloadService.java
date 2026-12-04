@@ -17,15 +17,16 @@ import blocamlimb.nhx100218.modernui.uilib.font.FontType;
 import blocamlimb.nhx100218.modernui.uilib.font.api.DefaultFontRendererAdapter;
 import blocamlimb.nhx100218.modernui.uilib.util.GlStateDiagnostics;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.FontRenderer;
 
 /**
  * 启动预热：在 Forge 加载界面（本模组加载完成之后）执行一次，把字体字形、tooltip 着色器预热掉，
  * 把「首次打开界面/首次渲染」的卡顿前移到加载阶段。
  *
  * <p>由 {@code ClientProxy.postInit} 布防，{@link #onRenderTick()} 在加载界面期间首次触发。
- * 字形预热只向字体 worker 提交一段覆盖 ASCII + 本模组本地化文本 + 常用界面/物品中文/符号的
- * 低优先级 demand，不再在渲染线程同步绘制。这样既不会卡住加载界面，也不会阻塞字形上传泵，
- * 从而避免进入游戏后大量文字空白。GL 状态仍用 attrib 栈整体恢复，不污染加载界面。</p>
+ * 正体字形数量可控，直接在渲染线程同步绘制，保证进入菜单前已完成生成与上传；真正昂贵的
+ * 真实斜体字面只提交低优先级 worker demand，避免再次阻塞加载界面。CJK 斜体走正常字形 +
+ * 宿主斜切，不再为每个汉字单独生成斜体字形。GL 状态用 attrib 栈整体恢复，不污染加载界面。</p>
  */
 public final class PreloadService {
 
@@ -57,23 +58,33 @@ public final class PreloadService {
             return;
         }
         done = true;
-        run();
+        run(mc);
     }
 
-    private static void run() {
+    private static void run(Minecraft mc) {
         long start = System.currentTimeMillis();
         GlStateDiagnostics.pushAttrib(GL11.GL_ALL_ATTRIB_BITS, "PreloadService");
         GL11.glPushMatrix();
         try {
             // 1) tooltip 圆角着色器：提前编译/链接。
             TooltipShaderProgram.get().isAvailable();
-            // 2) 字形：只提交低优先级 demand，让 worker 线程生成。
-            //    过去这里同步 drawString 触发斜体/CJK 合成，在 GTNH 的 557
-            //    个字面里会扫描数秒并阻塞上传泵，导致进入游戏卡死且文字空白。
+            // 2) Upright glyphs are cheap (the sample resolves on the first
+            //    configured families), so draw them synchronously: this both
+            //    generates and uploads them before the menu opens, avoiding the
+            //    "blank text, then fills in" window.
+            FontRenderer font = mc.fontRenderer;
+            String text = sample();
+            font.getStringWidth(text);
+            GL11.glTranslatef(0.0F, -10000.0F, 0.0F);
+            for (int i = 0; i < text.length(); i += 512) {
+                String chunk = text.substring(i, Math.min(text.length(), i + 512));
+                font.drawStringWithShadow(chunk, 0, 0, 0xFFFFFF);
+            }
+            // 3) Real italic faces (Inter) are much more expensive. Submit them
+            //    as low-priority worker demand instead of blocking the render
+            //    thread. CJK has no real italic face and is rendered with the
+            //    cheap host-shear fallback over the normal glyphs above.
             DefaultFontRendererAdapter adapter = DefaultFontRendererAdapter.getInstance();
-            List<String> upright = Collections.singletonList(sample());
-            adapter.publishWarmupTextDemand(upright, FontType.NORMAL);
-            adapter.publishWarmupTextDemand(upright, FontType.BOLD);
             List<String> italic = Collections.singletonList(italicSample());
             adapter.publishWarmupTextDemand(italic, FontType.ITALIC);
             adapter.publishWarmupTextDemand(italic, FontType.BOLD_ITALIC);
@@ -86,13 +97,17 @@ public final class PreloadService {
         MyMod.LOG.info("界面/字体预热完成，用时 {} ms", Long.valueOf(System.currentTimeMillis() - start));
     }
 
-    /** ASCII plus the common UI CJK set; used for the expensive italic warm-up. */
+    /**
+     * ASCII only. Western families ship a real italic face, so warming that
+     * face avoids the first italic page popping in glyph by glyph. CJK has no
+     * real italic face in the bundled stack and now uses the cheap host-shear
+     * fallback over the already-warmed normal glyphs.
+     */
     private static String italicSample() {
-        StringBuilder builder = new StringBuilder(256);
+        StringBuilder builder = new StringBuilder(128);
         for (char c = 0x20; c <= 0x7E; c++) {
             builder.append(c);
         }
-        builder.append(COMMON_CJK);
         return builder.toString();
     }
 

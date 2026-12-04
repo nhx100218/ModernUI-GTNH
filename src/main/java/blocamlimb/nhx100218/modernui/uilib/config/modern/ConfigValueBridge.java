@@ -153,8 +153,18 @@ public final class ConfigValueBridge {
         FontConfig.characterSpacing = representableNumber(authority, "fontSystem.characterSpacing",
                 FontRuntimeSettings.FIELD_CHARACTER_SPACING,
                 authority.getNumber("fontSystem.characterSpacing"), FontConfig.characterSpacing);
-        FontConfig.shadowOffsetX = authority.getNumber("fontSystem.shadowOffsetX");
-        FontConfig.shadowOffsetY = authority.getNumber("fontSystem.shadowOffsetY");
+        double shadowOffsetX = authority.getNumber("fontSystem.shadowOffsetX");
+        double shadowOffsetY = authority.getNumber("fontSystem.shadowOffsetY");
+        // 2.0.3 shipped 0.5 as the default. At GUI scale 1 the shadow rounds
+        // onto the glyph and makes Latin text look doubled, while thicker CJK
+        // strokes hide it. Treat the old default pair as vanilla's 1.0 offset;
+        // a deliberately asymmetric user value is left untouched.
+        if (shadowOffsetX == 0.5D && shadowOffsetY == 0.5D) {
+            shadowOffsetX = 1.0D;
+            shadowOffsetY = 1.0D;
+        }
+        FontConfig.shadowOffsetX = shadowOffsetX;
+        FontConfig.shadowOffsetY = shadowOffsetY;
         FontConfig.renderOffset = authority.getNumber("fontSystem.renderOffset");
         FontConfig.smoothRangeMin = authority.getNumber("fontSystem.smoothRangeMin");
         FontConfig.smoothRangeMax = authority.getNumber("fontSystem.smoothRangeMax");

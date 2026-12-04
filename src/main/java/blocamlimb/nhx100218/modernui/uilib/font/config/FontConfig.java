@@ -200,8 +200,13 @@ public final class FontConfig {
                 && cjkNormalFont.isEmpty() && cjkBoldFont.isEmpty() && cjkItalicFont.isEmpty()
                 && fontSort != null && fontSort.length > 0) {
             String primary = fontSort[0];
-            String fallback = fontSort.length > 1 ? fontSort[1] : primary;
-            return new FontFaceAssignment("", "", primary, "", "", fallback);
+            // Western families such as Inter ship a real italic face. CJK
+            // families such as Source Han Sans do not; asking the matcher for
+            // an ITALIC face made it scan the whole system font list and
+            // generate CJK glyphs one at a time. Leave the CJK italic slot
+            // empty so the renderer uses the warmed normal glyph with the
+            // cheap host-shear fallback instead.
+            return new FontFaceAssignment("", "", primary, "", "", "");
         }
         return new FontFaceAssignment(westernNormalFont, westernBoldFont, westernItalicFont, cjkNormalFont,
                 cjkBoldFont, cjkItalicFont);
