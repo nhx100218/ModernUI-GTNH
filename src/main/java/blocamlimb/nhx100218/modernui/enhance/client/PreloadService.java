@@ -73,11 +73,12 @@ public final class PreloadService {
                 font.drawStringWithShadow(chunk, 0, 0, 0xFFFFFF);
             }
             // Synthetic italic is much slower to rasterize than upright text,
-            // especially for CJK. Warm the same sample in italic and bold
-            // italic so the first italic page does not pop in glyph by glyph.
-            String plain = text.replace("\u00a7", "");
-            preloadStyled(font, plain, "\u00a7o");
-            preloadStyled(font, plain, "\u00a7l\u00a7o");
+            // especially for CJK. Warm a smaller ASCII + common-CJK sample in
+            // italic and bold italic so the first italic page does not pop in
+            // glyph by glyph without making the loading screen enormous.
+            String italicSample = italicSample();
+            preloadStyled(font, italicSample, "\u00a7o");
+            preloadStyled(font, italicSample, "\u00a7l\u00a7o");
         } catch (Throwable failure) {
             MyMod.LOG.warn("预热失败", failure);
         } finally {
@@ -87,9 +88,18 @@ public final class PreloadService {
         MyMod.LOG.info("界面/字体预热完成，用时 {} ms", Long.valueOf(System.currentTimeMillis() - start));
     }
 
+    /** ASCII plus the common UI CJK set; used for the expensive italic warm-up. */
+    private static String italicSample() {
+        StringBuilder builder = new StringBuilder(256);
+        for (char c = 0x20; c <= 0x7E; c++) {
+            builder.append(c);
+        }
+        builder.append(COMMON_CJK);
+        return builder.toString();
+    }
+
     /** Draws the sample with a persistent legacy style prefix to warm that face. */
-    private static void preloadStyled(FontRenderer font, String text, String prefix) {
-        font.getStringWidth(prefix + text);
+    private static void preloadStyled(FontRenderer font, String text, String prefix) {        font.getStringWidth(prefix + text);
         for (int i = 0; i < text.length(); i += 512) {
             String chunk = text.substring(i, Math.min(text.length(), i + 512));
             font.drawStringWithShadow(prefix + chunk, 0, 0, 0xFFFFFF);

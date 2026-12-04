@@ -35,8 +35,15 @@ public final class MotdGradientRenderer {
                 && canRenderGradient();
     }
 
+    private static volatile Boolean renderSupported;
+
     public static boolean canRenderGradient() {
-        return FontService.isRenderRuntimeSupportedOnThisSide();
+        Boolean cached = renderSupported;
+        if (cached == null) {
+            cached = Boolean.valueOf(FontService.isRenderRuntimeSupportedOnThisSide());
+            renderSupported = cached;
+        }
+        return cached.booleanValue();
     }
 
     public static boolean draw(FontRenderer font, String motd, int x, int y, int maxWidth, int maxLines) {
