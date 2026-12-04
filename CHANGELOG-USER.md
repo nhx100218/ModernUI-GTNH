@@ -19,6 +19,7 @@ kept in `CHANGELOG.md`.
 #### Fixed
 
 - The first MOTD shown for each server no longer causes a long rendering pause.
+- Modern clients (1.16+) receive the MiniMOTD RGB gradient again. The server no longer lets the status response exceed the packet size limit and silently fall back to the old 16-colour MOTD.
 
 ### 中文
 
@@ -33,6 +34,7 @@ kept in `CHANGELOG.md`.
 #### 修复
 
 - 每个服务器第一次显示 MOTD 时不再长时间卡顿。
+- 现代客户端（1.16+）重新可以显示 MiniMOTD 的 RGB 渐变；服务端不再让状态响应超过数据包大小限制而退回旧的 16 色 MOTD。
 
 ## [2.0.2] - 2026-11-28
 
