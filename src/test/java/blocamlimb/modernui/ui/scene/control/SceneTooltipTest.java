@@ -411,6 +411,42 @@ public class SceneTooltipTest {
                 countType(plan.getCommands(), PaintCommandType.BACKDROP));
     }
 
+    /**
+     * 显式 {@link SceneTooltip.Style} 走 ModernUI 的 Material 3 plain tooltip 外观：
+     * {@code colorSurfaceInverse} 底、{@code colorOnSurfaceInverse} 字、4dp 圆角、
+     * 8/4dp padding、12sp bodySmall；不再绑定 OVERLAY 配方。
+     */
+    @Test
+    public void explicitPlainTooltipStyleUsesMaterial3InverseSurface() {
+        SceneTooltip.Style style = new SceneTooltip.Style(
+                0xFFF1DFDA, 0xFF392E2B, 4, 8, 4, 12);
+        SceneTooltip.Props props = new SceneTooltip.Props(target, textSignal, null,
+                DELAY_MS, 96, 3, true, style);
+        mountTooltip(props);
+        moveTo(30, 12);
+        Assert.assertEquals("无 Motion 时 styled tooltip 立即显示", 1, overlayCount());
+        rt.flush();
+        doLayoutOverlays();
+
+        SceneNode root = overlayRoot();
+        Assert.assertEquals("背景 = colorSurfaceInverse", style.background(), root.getBackgroundColor());
+        Assert.assertEquals("圆角 = 4dp", style.cornerRadiusPx(), root.getCornerRadius());
+        Assert.assertEquals("MD3 plain tooltip 无描边", 0, root.getBorderWidth());
+        Assert.assertEquals(style.paddingHorizontalPx(), root.getPaddingLeft());
+        Assert.assertEquals(style.paddingHorizontalPx(), root.getPaddingRight());
+        Assert.assertEquals(style.paddingVerticalPx(), root.getPaddingTop());
+        Assert.assertEquals(style.paddingVerticalPx(), root.getPaddingBottom());
+
+        List<SceneNode> lines = root.__getChildren();
+        Assert.assertFalse("styled tooltip 应有行文本", lines.isEmpty());
+        for (SceneNode line : lines) {
+            Assert.assertEquals("文字 = colorOnSurfaceInverse", style.foreground(), line.getTextColor());
+            Assert.assertEquals("字号 = bodySmall 12sp", style.fontSizePx(), line.effectiveFontSize());
+        }
+        Assert.assertEquals("盒宽 = 换行宽 + 左右 padding",
+                96 + 2 * style.paddingHorizontalPx(), SceneTooltip.portalPreferredWidthPx(props));
+    }
+
     // ==================== 主题切换（含延迟显示后） ====================
 
     /**

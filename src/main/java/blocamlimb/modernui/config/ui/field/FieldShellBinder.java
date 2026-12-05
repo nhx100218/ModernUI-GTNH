@@ -91,9 +91,15 @@ public final class FieldShellBinder {
         left.appendChild(label);
 
         if (spec.helper() != null && !spec.helper().isEmpty()) {
+            // ModernUI plain tooltip (core TooltipPopup): bodySmall text on the
+            // Material 3 inverse surface, 4dp corners and 8/4dp padding.
+            SceneTooltip.Style tooltipStyle = new SceneTooltip.Style(
+                    ConfigTheme.SURFACE_INVERSE, ConfigTheme.ON_SURFACE_INVERSE,
+                    ConfigTheme.dp(4), ConfigTheme.dp(8), ConfigTheme.dp(4),
+                    ConfigTheme.dp(12));
             SceneTooltip.attach(rt, new SceneTooltip.Props(label,
                     Signal.create(spec.helper()), null, 350,
-                    ConfigTheme.dp(420), 0, true));
+                    ConfigTheme.dp(420), 0, true, tooltipStyle));
         }
 
         SceneNode error = text("", theme.errorColor(), ConfigTheme.FONT_ERROR);

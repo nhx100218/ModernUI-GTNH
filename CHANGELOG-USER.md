@@ -14,7 +14,7 @@ kept in `CHANGELOG.md`.
 - MiniMOTD gradients on 1.7.10 no longer have oversized gaps between characters.
 - Dark blue, blue, dark green and green text are easier to tell apart.
 - Italic text, including Chinese italic, is pre-warmed during loading so it no longer appears one glyph at a time.
-- The settings screen now uses ModernUI's Material 3 theme: the official baseline color roles, a navigation rail, primary tabs, outlined cards, and MD3 switches, sliders and text fields.
+- The settings screen now uses ModernUI's Material 3 structure with the existing warm palette: a fixed-height navigation rail and top tab bar, outlined cards, MD3 switches and text fields. Hover descriptions use ModernUI's light inverse-surface tooltip.
 - Server MOTDs keep MiniMOTD's native gradient when the client version cannot be detected, and the server list now carries complete mod information.
 
 #### Fixed
@@ -33,7 +33,7 @@ kept in `CHANGELOG.md`.
 - 修复 1.7.10 下 MiniMOTD 渐变文字字符间距过大的问题。
 - 深蓝色、蓝色、深绿色、绿色现在更容易区分。
 - 斜体文字（包括中文斜体）会在加载阶段预先准备，不再一个字一个字慢慢出现。
-- 设置界面改用 ModernUI 的 Material 3 主题：官方基线色板、导航栏、主标签、描边卡片，以及 MD3 开关、滑条和输入框。
+- 设置界面沿用原有暖色主题，同时采用 ModernUI 的 Material 3 结构：固定高度的导航栏和顶部标签栏、描边卡片、MD3 开关和输入框；鼠标悬停描述改为 ModernUI 的浅色反色提示框。
 - 无法识别客户端版本时，服务端不再覆盖 MiniMOTD 原生渐变；服务器列表的模组信息也补全了。
 
 #### 修复

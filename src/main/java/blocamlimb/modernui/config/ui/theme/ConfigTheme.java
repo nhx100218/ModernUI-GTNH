@@ -18,57 +18,34 @@ public final class ConfigTheme {
 
     /** 字段卡片间距 */
     public static int FIELD_GAP = SceneChromeTokens.GAP_MD;
-    /** 输入框行高（Material 3 dense text field） */
-    public static int INPUT_HEIGHT = 44;
-    /** 按钮高度（Material 3 common button） */
-    public static int BUTTON_HEIGHT = 40;
+    /** 输入框行高 */
+    public static int INPUT_HEIGHT = SceneChromeTokens.INPUT_HEIGHT;
+    /** 按钮高度 */
+    public static int BUTTON_HEIGHT = SceneChromeTokens.BUTTON_HEIGHT;
     /** 按钮宽度 */
     public static int BUTTON_WIDTH = 108;
 
     /** Opaque black fallback; the screen makes this transparent while a world is loaded. */
     public static final int ROOT_BG = 0xFF000000;
-    /** Material 3 dark baseline surface. */
-    public static final int SURFACE = 0xFF141218;
-    public static final int SURFACE_LOWEST = 0xFF0F0D13;
-    public static final int SURFACE_LOW = 0xFF1D1B20;
-    public static final int SURFACE_CONTAINER = 0xFF211F26;
-    public static final int SURFACE_CONTAINER_LOW = SURFACE_LOW;
-    public static final int SURFACE_CONTAINER_HIGH = 0xFF2B2930;
-    public static final int SURFACE_CONTAINER_HIGHEST = 0xFF36343B;
-
-    /** Page viewport and tonal containers. */
-    public static final int VIEWPORT_BG = SURFACE;
-
-    public static final int ON_SURFACE = 0xFFE6E0E9;
-    public static final int ON_SURFACE_VARIANT = 0xFFCAC4D0;
-    public static final int OUTLINE = 0xFF938F99;
-    public static final int OUTLINE_VARIANT = 0xFF49454F;
-    public static final int PRIMARY = 0xFFD0BCFF;
-    public static final int ON_PRIMARY = 0xFF381E72;
-    public static final int PRIMARY_CONTAINER = 0xFF4F378B;
-    public static final int ON_PRIMARY_CONTAINER = 0xFFEADDFF;
-    public static final int PRIMARY_INVERSE = 0xFF6750A4;
-    public static final int SECONDARY = 0xFFCCC2DC;
-    public static final int SECONDARY_CONTAINER = 0xFF4A4458;
-    public static final int ON_SECONDARY_CONTAINER = 0xFFE8DEF8;
-    public static final int TERTIARY = 0xFFEFB8C8;
-    public static final int ERROR = 0xFFF2B8B5;
-    public static final int ON_ERROR = 0xFF601410;
-    public static final int ERROR_CONTAINER = 0xFF8C1D18;
-    public static final int ON_ERROR_CONTAINER = 0xFFF9DEDC;
+    /** Material dark surface container。 */
+    public static final int VIEWPORT_BG = 0xFF1A110F;
+    /** 导航与底部操作区的 tonal surface。 */
+    public static final int SURFACE_CONTAINER = 0xFF231917;
+    /** 字段与状态读数的高一级 tonal surface。 */
+    public static final int SURFACE_CONTAINER_HIGH = 0xFF322825;
 
     /** 标题文本色 */
-    public static final int TITLE_COLOR = ON_SURFACE;
+    public static final int TITLE_COLOR = 0xFFF1DFDA;
     /** 正文文本色 */
-    public static final int TEXT_COLOR = ON_SURFACE;
+    public static final int TEXT_COLOR = 0xFFF1DFDA;
     /** 次要文本色（helper/副标题） */
-    public static final int MUTED_COLOR = ON_SURFACE_VARIANT;
+    public static final int MUTED_COLOR = 0xFFD8C2BC;
     /** 错误文本色 */
-    public static final int ERROR_COLOR = ERROR;
+    public static final int ERROR_COLOR = 0xFFFFB4AB;
     /** 正常态文本色 */
     public static final int OK_COLOR = 0xFFA8DAB5;
     /** 脏态文本色（primary） */
-    public static final int DIRTY_COLOR = PRIMARY;
+    public static final int DIRTY_COLOR = 0xFFFFB5A1;
     /** 徽标底色 */
     public static final int READOUT_BG = SURFACE_CONTAINER_HIGH;
 
@@ -76,35 +53,35 @@ public final class ConfigTheme {
     public static int PAGE_MAX_WIDTH = 1120;
     /** 单列内容最大宽度。 */
     public static int CONTENT_MAX_WIDTH = 860;
-    /** 固定左侧 section navigation 宽度（Material 3 navigation rail）。 */
-    public static int NAV_PANE_WIDTH = 80;
+    /** 固定左侧 section navigation 宽度。 */
+    public static int NAV_PANE_WIDTH = 88;
 
-    /** 标题条固定高度（Material 3 top app bar）。 */
-    public static int TITLE_BAR_HEIGHT = 56;
-    /** 状态摘要条固定高度。 */
-    public static int STATUS_HEIGHT = 32;
-    /** 操作条固定高度。 */
-    public static int ACTION_BAR_HEIGHT = 52;
+    /** 标题条固定高度（压缩后） */
+    public static int TITLE_BAR_HEIGHT = 44;
+    /** 状态摘要条固定高度（压缩后） */
+    public static int STATUS_HEIGHT = 28;
+    /** 操作条固定高度（压缩后） */
+    public static int ACTION_BAR_HEIGHT = 46;
     /** save 反馈独立行固定高度（与 STATUS_HEIGHT 同档，守 grow 求解器不早退） */
     public static int SAVE_FEEDBACK_HEIGHT = 24;
     /** 横向 Tab 导航段内边距（与 {@code SceneSegmented.SEGMENT_PADDING} 对齐，PAD_LG=10） */
     public static int NAV_TAB_PADDING = SceneChromeTokens.PAD_LG;
-    /** 横向 Tab 段标签字号（Material 3 labelLarge）。 */
-    public static int NAV_TAB_FONT_SIZE = 14;
+    /** 横向 Tab 段标签字号（与 {@code SceneSegmented.SEG_LABEL_FONT_SIZE} 对齐） */
+    public static int NAV_TAB_FONT_SIZE = 16;
     /** 根容器内边距（压缩后，原 20） */
     public static int ROOT_PADDING = 16;
-    /** 根容器子节点间距。 */
-    public static int ROOT_GAP = 12;
+    /** 根容器子节点间距（压缩后，原 12） */
+    public static int ROOT_GAP = 10;
     /** 滚动容器内 viewport 与 scrollbar 列间距（M3，原 0） */
     public static int SCROLL_GAP = 3;
     /** Navigation rail item height. */
-    public static int NAV_ITEM_HEIGHT = 56;
+    public static int NAV_ITEM_HEIGHT = 64;
     /** Navigation rail icon size. */
     public static int NAV_ICON_SIZE = 24;
     /** Navigation rail padding. */
     public static int NAV_PADDING = 8;
     /** Navigation rail item gap. */
-    public static int NAV_GAP = 4;
+    public static int NAV_GAP = 2;
     /** Navigation rail item horizontal padding. */
     public static int NAV_ITEM_PADDING_H = 4;
     /** Navigation rail item vertical padding. */
@@ -120,19 +97,19 @@ public final class ConfigTheme {
     // ===== 字号梯度 token（S1，UI 像素）=====
     /** 页标题字号（titleBar 主标题） */
     public static int FONT_TITLE = 24;
-    /** section 标题/导航字号（Material 3 titleMedium）。 */
-    public static int FONT_SECTION = 16;
-    /** 字段 label 字号（Material 3 bodyMedium）。 */
-    public static int FONT_LABEL = 14;
-    /** helper text 字号（Material 3 bodySmall）。 */
-    public static int FONT_HELPER = 12;
-    /** error text 字号。 */
-    public static int FONT_ERROR = 12;
-    /** 按钮文案字号（Material 3 labelLarge）。 */
-    public static int FONT_BUTTON = 14;
+    /** section 标题/导航字号 */
+    public static int FONT_SECTION = 18;
+    /** 字段 label / 按钮文案字号 */
+    public static int FONT_LABEL = 16;
+    /** helper text 字号 */
+    public static int FONT_HELPER = 13;
+    /** error text 字号 */
+    public static int FONT_ERROR = 13;
+    /** 按钮文案字号 */
+    public static int FONT_BUTTON = 16;
     /** 徽标字号 */
     public static int FONT_BADGE = 12;
-    /** titleBar 副标题 / navigation rail label 字号（Material 3 labelMedium）。 */
+    /** titleBar 副标题（modId）字号 */
     public static int FONT_SUBTITLE = 12;
     /** slider 读数字号 */
     public static int FONT_READOUT = 14;
@@ -194,6 +171,41 @@ public final class ConfigTheme {
         return FormThemes.resolve(rt);
     }
 
+    /** 纯常量类，禁止实例化 */
+    // ModernUI default Material 3 dark palette (SystemTheme subclass 0).
+    public static final int SURFACE = 0xFF1A110F;
+    public static final int SURFACE_LOWEST = 0xFF140C0A;
+    public static final int SURFACE_LOW = 0xFF231917;
+    public static final int SURFACE_CONTAINER_TONE = 0xFF271D1B;
+    public static final int SURFACE_HIGH = 0xFF322825;
+    public static final int SURFACE_HIGHEST = 0xFF3D3230;
+    public static final int ON_SURFACE = 0xFFF1DFDA;
+    public static final int ON_SURFACE_VARIANT = 0xFFD8C2BC;
+    public static final int OUTLINE = 0xFFA08C87;
+    public static final int OUTLINE_VARIANT = 0xFF53433F;
+    public static final int PRIMARY = 0xFFFFB5A1;
+    public static final int ON_PRIMARY = 0xFF561F10;
+    public static final int PRIMARY_CONTAINER = 0xFF723523;
+    public static final int ON_PRIMARY_CONTAINER = 0xFFFFDBD1;
+    public static final int PRIMARY_INVERSE = 0xFF8F4B39;
+    public static final int SECONDARY = 0xFFE7BDB2;
+    public static final int SECONDARY_CONTAINER = 0xFF5D4038;
+    public static final int TERTIARY = 0xFFD9C58D;
+    public static final int ERROR = 0xFFFFB4AB;
+    public static final int ON_ERROR = 0xFF690005;
+    public static final int ERROR_CONTAINER = 0xFF93000A;
+
+    /** Material 3 {@code colorSurfaceContainerLow}; alias of {@link #SURFACE_LOW}. */
+    public static final int SURFACE_CONTAINER_LOW = SURFACE_LOW;
+    /** Material 3 {@code colorSurfaceContainerHighest}; alias of {@link #SURFACE_HIGHEST}. */
+    public static final int SURFACE_CONTAINER_HIGHEST = SURFACE_HIGHEST;
+    /** Material 3 {@code colorOnSecondaryContainer}. */
+    public static final int ON_SECONDARY_CONTAINER = 0xFFFFDBD1;
+    /** Material 3 {@code colorSurfaceInverse}: plain tooltip background. */
+    public static final int SURFACE_INVERSE = 0xFFF1DFDA;
+    /** Material 3 {@code colorOnSurfaceInverse}: plain tooltip foreground. */
+    public static final int ON_SURFACE_INVERSE = 0xFF392E2B;
+
     /** Solid ModernUI/Material 3 dark theme for the flat config page. */
     public static SceneTheme modernDark() {
         return modernTheme();
@@ -228,25 +240,27 @@ public final class ConfigTheme {
             case PANEL:
                 return solid(SURFACE, SURFACE_LOW, SURFACE_LOWEST, OUTLINE_VARIANT, dp(12));
             case TOOLBAR:
-                return solidNoBorder(SURFACE_CONTAINER, SURFACE_CONTAINER_HIGH, SURFACE_LOW);
+                return solid(SURFACE_LOW, SURFACE_CONTAINER_TONE, SURFACE, OUTLINE_VARIANT, dp(12));
             case INPUT:
-                return solid(SURFACE_CONTAINER_HIGHEST, SURFACE_CONTAINER_HIGH, SURFACE_CONTAINER,
-                        OUTLINE_VARIANT, dp(4));
+                return solid(SURFACE_LOWEST, SURFACE_LOW, SURFACE, 0xFFC9B6B0, dp(6));
             case GROUP:
-                return solid(SURFACE_CONTAINER_LOW, SURFACE_CONTAINER, SURFACE, OUTLINE_VARIANT, dp(12));
+                // ModernUI ThemeControl.makeOutlinedCard: colorSurface fill, a flat
+                // 1dp colorOutlineVariant stroke and a 12dp radius. The relief
+                // channel is disabled so the outline stays a crisp gray line
+                // instead of the glass bevel used by the other solid roles.
+                return outlinedCard(SURFACE, SURFACE_LOW, SURFACE_LOWEST, OUTLINE_VARIANT, dp(12));
             case OVERLAY:
-                return solid(SURFACE_CONTAINER_HIGH, SURFACE_CONTAINER_HIGHEST, SURFACE_CONTAINER,
-                        OUTLINE, dp(28));
+                return solid(SURFACE_HIGH, SURFACE_HIGHEST, SURFACE_CONTAINER_TONE, OUTLINE, dp(16));
             case INDICATOR:
                 return indicatorSolid();
             case BUTTON_STANDARD:
-                return solidFilled(SECONDARY_CONTAINER, 0xFF5B5368, 0xFF3E384B, ON_SECONDARY_CONTAINER, dp(20));
+                return solid(SURFACE_HIGH, SURFACE_HIGHEST, SURFACE_CONTAINER_TONE, OUTLINE_VARIANT, dp(20));
             case BUTTON_PRIMARY:
-                return solidFilled(PRIMARY, 0xFFE0D0FF, 0xFFBFA6F5, ON_PRIMARY, dp(20));
+                return solid(PRIMARY, PRIMARY_CONTAINER, PRIMARY_INVERSE, PRIMARY, dp(20));
             case BUTTON_DANGER:
-                return solidFilled(ERROR, 0xFFFFDAD6, 0xFFE58E8A, ON_ERROR, dp(20));
+                return solid(ERROR, 0xFFFFDAD6, ERROR_CONTAINER, ERROR, dp(20));
             default:
-                return solid(SURFACE_CONTAINER_LOW, SURFACE_CONTAINER, SURFACE, OUTLINE_VARIANT, dp(12));
+                return solid(SURFACE_CONTAINER_TONE, SURFACE_HIGH, SURFACE_LOW, OUTLINE_VARIANT, dp(12));
         }
     }
 
@@ -256,13 +270,12 @@ public final class ConfigTheme {
                 .cornerRadius(SceneTheme.PILL_RADIUS)
                 .borderWidth(0)
                 .focusEdge(PRIMARY)
-                .idle(new SceneSurfaceStyle.StateStyle(SURFACE_CONTAINER_HIGHEST, 0, 0.0F, 0.0F))
-                .hovered(new SceneSurfaceStyle.StateStyle(SURFACE_CONTAINER_HIGH, 0, 0.0F, 0.0F))
-                .pressed(new SceneSurfaceStyle.StateStyle(SURFACE_CONTAINER, 0, 0.0F, 0.0F))
-                .disabled(new SceneSurfaceStyle.StateStyle(SURFACE_LOW, 0, 0.0F, 0.0F))
+                .idle(new SceneSurfaceStyle.StateStyle(0xFF322825, 0, 0.0F, 0.0F))
+                .hovered(new SceneSurfaceStyle.StateStyle(0xFF3D3230, 0, 0.0F, 0.0F))
+                .pressed(new SceneSurfaceStyle.StateStyle(0xFF44312C, 0, 0.0F, 0.0F))
+                .disabled(new SceneSurfaceStyle.StateStyle(0xFF231917, 0, 0.0F, 0.0F))
                 .build();
     }
-
     private static SceneSurfaceStyle solid(int idle, int hover, int pressed, int edge, int radius) {
         return SceneSurfaceStyle.builder()
                 .backdrop(null)
@@ -276,30 +289,25 @@ public final class ConfigTheme {
                 .build();
     }
 
-    private static SceneSurfaceStyle solidNoBorder(int idle, int hover, int pressed) {
-        return SceneSurfaceStyle.builder()
-                .backdrop(null)
-                .cornerRadius(0)
-                .borderWidth(0)
-                .focusEdge(PRIMARY)
-                .idle(new SceneSurfaceStyle.StateStyle(idle, 0, 0.0F, 0.0F))
-                .hovered(new SceneSurfaceStyle.StateStyle(hover, 0, 0.0F, 0.0F))
-                .pressed(new SceneSurfaceStyle.StateStyle(pressed, 0, 0.0F, 0.0F))
-                .disabled(new SceneSurfaceStyle.StateStyle(SURFACE_LOWEST, 0, 0.0F, 0.0F))
-                .build();
-    }
-
-    private static SceneSurfaceStyle solidFilled(int idle, int hover, int pressed, int foreground, int radius) {
+    /**
+     * Flat MD3 outlined surface (upstream {@code ThemeControl.makeOutlinedCard}).
+     *
+     * <p>The relief channel is explicitly disabled: the regular solid roles
+     * render their edge as a translucent glass bevel, which is not the 1dp
+     * opaque outline that Material 3 outlined cards use.</p>
+     */
+    private static SceneSurfaceStyle outlinedCard(int idle, int hover, int pressed,
+                                                  int edge, int radius) {
         return SceneSurfaceStyle.builder()
                 .backdrop(null)
                 .cornerRadius(radius)
-                .borderWidth(0)
-                .foreground(foreground)
-                .focusEdge(foreground)
-                .idle(new SceneSurfaceStyle.StateStyle(idle, 0, 0.0F, 0.0F))
-                .hovered(new SceneSurfaceStyle.StateStyle(hover, 0, 0.0F, 0.0F))
-                .pressed(new SceneSurfaceStyle.StateStyle(pressed, 0, 0.0F, 0.0F))
-                .disabled(new SceneSurfaceStyle.StateStyle(SURFACE_LOW, 0, 0.0F, 0.0F))
+                .borderWidth(1)
+                .focusEdge(PRIMARY)
+                .reliefDisabled(true)
+                .idle(new SceneSurfaceStyle.StateStyle(idle, edge, 0.0F, 0.0F))
+                .hovered(new SceneSurfaceStyle.StateStyle(hover, edge, 0.0F, 0.0F))
+                .pressed(new SceneSurfaceStyle.StateStyle(pressed, edge, 0.0F, 0.0F))
+                .disabled(new SceneSurfaceStyle.StateStyle(SURFACE_LOWEST, OUTLINE_VARIANT, 0.0F, 0.0F))
                 .build();
     }
 
@@ -317,33 +325,33 @@ public final class ConfigTheme {
     private static void applyDensity() {
         sDensity = Math.max(0.5F, Math.min(4.0F, sBaseDensity * sContentScale));
         FIELD_GAP = dp(SceneChromeTokens.GAP_MD);
-        INPUT_HEIGHT = dp(44);
-        BUTTON_HEIGHT = dp(40);
+        INPUT_HEIGHT = dp(SceneChromeTokens.INPUT_HEIGHT);
+        BUTTON_HEIGHT = dp(SceneChromeTokens.BUTTON_HEIGHT);
         BUTTON_WIDTH = dp(108);
         PAGE_MAX_WIDTH = dp(1120);
         CONTENT_MAX_WIDTH = dp(860);
-        NAV_PANE_WIDTH = dp(80);
-        TITLE_BAR_HEIGHT = dp(56);
-        STATUS_HEIGHT = dp(32);
-        ACTION_BAR_HEIGHT = dp(52);
+        NAV_PANE_WIDTH = dp(88);
+        TITLE_BAR_HEIGHT = dp(44);
+        STATUS_HEIGHT = dp(28);
+        ACTION_BAR_HEIGHT = dp(46);
         SAVE_FEEDBACK_HEIGHT = dp(24);
         NAV_TAB_PADDING = dp(SceneChromeTokens.PAD_LG);
-        NAV_TAB_FONT_SIZE = dp(14);
+        NAV_TAB_FONT_SIZE = dp(16);
         ROOT_PADDING = dp(16);
-        ROOT_GAP = dp(12);
+        ROOT_GAP = dp(10);
         SCROLL_GAP = dp(3);
-        NAV_ITEM_HEIGHT = dp(56);
+        NAV_ITEM_HEIGHT = dp(64);
         NAV_ICON_SIZE = dp(24);
         NAV_PADDING = dp(8);
-        NAV_GAP = dp(4);
+        NAV_GAP = dp(2);
         NAV_ITEM_PADDING_H = dp(4);
         NAV_ITEM_PADDING_V = dp(4);
         FONT_TITLE = dp(24);
-        FONT_SECTION = dp(16);
-        FONT_LABEL = dp(14);
-        FONT_HELPER = dp(12);
-        FONT_ERROR = dp(12);
-        FONT_BUTTON = dp(14);
+        FONT_SECTION = dp(18);
+        FONT_LABEL = dp(16);
+        FONT_HELPER = dp(13);
+        FONT_ERROR = dp(13);
+        FONT_BUTTON = dp(16);
         FONT_BADGE = dp(12);
         FONT_SUBTITLE = dp(12);
         FONT_READOUT = dp(14);

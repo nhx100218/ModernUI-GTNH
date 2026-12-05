@@ -22,20 +22,20 @@ import blocamlimb.modernui.ui.scene.runtime.SceneRuntime;
  */
 public final class ConfigSlider {
 
-    /** Material 3 inactive track. */
-    private static final int TRACK = ConfigTheme.SECONDARY_CONTAINER;
-    /** Hovered inactive track. */
-    private static final int TRACK_HOVER = ConfigTheme.SURFACE_CONTAINER_HIGH;
-    /** Pressed inactive track. */
-    private static final int TRACK_PRESSED = ConfigTheme.SURFACE_CONTAINER;
-    /** MD3 sliders have no outline around the groove. */
-    private static final int TRACK_EDGE = 0;
-    /** Material 3 active track and thumb. */
-    private static final int ACCENT_FILL = ConfigTheme.PRIMARY;
-    /** MD3 sliders use no thumb outline. */
-    private static final int THUMB_EDGE = 0;
-    /** Disabled active track (onSurface at 38%). */
-    private static final int DISABLED_FILL = 0x61E6E0E9;
+    /** Inactive groove. */
+    private static final int TRACK = 0xFF4C3D38;
+    /** Hovered groove. */
+    private static final int TRACK_HOVER = 0xFF574640;
+    /** Pressed groove. */
+    private static final int TRACK_PRESSED = 0xFF604D46;
+    /** Black-ish groove outline. */
+    private static final int TRACK_EDGE = 0xFF120C0A;
+    /** Active track and thumb. */
+    private static final int ACCENT_FILL = 0xFFF3C8BE;
+    /** Thumb outline keeps the capsule readable on the groove. */
+    private static final int THUMB_EDGE = 0xFF2B1D19;
+    /** Disabled active track. */
+    private static final int DISABLED_FILL = 0xFF6A5A55;
 
     private ConfigSlider() {
     }
@@ -60,19 +60,19 @@ public final class ConfigSlider {
 
         SceneNode root = result.root();
         root.setPreferredWidth(ConfigTheme.dp(200));
-        root.setPreferredHeight(ConfigTheme.dp(44));
+        root.setPreferredHeight(ConfigTheme.dp(30));
         root.setClipChildren(false);
 
-        int trackHeight = ConfigTheme.dp(4);
-        int fillHeight = ConfigTheme.dp(4);
+        int trackHeight = ConfigTheme.dp(8);
+        int fillHeight = ConfigTheme.dp(5);
         int thumbWidth = ConfigTheme.dp(4);
-        int thumbHeight = ConfigTheme.dp(44);
+        int thumbHeight = ConfigTheme.dp(28);
 
         SceneNode track = result.track();
         track.setFillParentWidth(true);
         track.setPreferredHeight(trackHeight);
         track.setCornerRadius(Math.max(1, trackHeight / 2));
-        track.setBorderWidth(0);
+        track.setBorderWidth(1);
         track.setBorderColor(TRACK_EDGE);
         track.setBackgroundColor(TRACK);
         rt.bind(enabled, on -> track.setCursor(Boolean.TRUE.equals(on)
@@ -102,17 +102,15 @@ public final class ConfigSlider {
                 fill::setBackgroundColor);
 
         // Move the thumb out of the groove so the track can stay thin while
-        // the capsule keeps Material 3's 44dp height (the reference look).
+        // the capsule keeps Material 3's 28dp height (the reference look).
         SceneNode thumb = result.thumb();
         track.removeChild(thumb);
         root.appendChild(thumb);
         thumb.setPreferredWidth(thumbWidth);
         thumb.setPreferredHeight(thumbHeight);
         thumb.setCornerRadius(Math.max(1, thumbWidth / 2));
-        rt.bindComputed(() -> Boolean.TRUE.equals(enabled.get())
-                ? Integer.valueOf(ACCENT_FILL) : Integer.valueOf(DISABLED_FILL),
-                thumb::setBackgroundColor);
-        thumb.setBorderWidth(0);
+        thumb.setBackgroundColor(ACCENT_FILL);
+        thumb.setBorderWidth(1);
         thumb.setBorderColor(THUMB_EDGE);
         thumb.setHitTestable(false);
         rt.bindComputed(() -> {

@@ -87,19 +87,27 @@ public final class SceneTooltip {
      */
     @Desugar
     public record Props(SceneNode target, ReadableSignal<String> text, ReadableSignal<Boolean> enabled,
-                        int delayMillis, int maxWidthPx, int maxLines, boolean breakLongWords) {
+                        int delayMillis, int maxWidthPx, int maxLines, boolean breakLongWords,
+                        Style style) {
 
         /** 六参便捷构造：超宽词按旧行为 ellipsize（既有调用点零改动）。 */
         public Props(SceneNode target, ReadableSignal<String> text, ReadableSignal<Boolean> enabled,
                      int delayMillis, int maxWidthPx, int maxLines) {
-            this(target, text, enabled, delayMillis, maxWidthPx, maxLines, false);
+            this(target, text, enabled, delayMillis, maxWidthPx, maxLines, false, null);
+        }
+
+        /** 七参便捷构造：保留旧调用点的默认 OVERLAY 外观。 */
+        public Props(SceneNode target, ReadableSignal<String> text, ReadableSignal<Boolean> enabled,
+                     int delayMillis, int maxWidthPx, int maxLines, boolean breakLongWords) {
+            this(target, text, enabled, delayMillis, maxWidthPx, maxLines, breakLongWords, null);
         }
 
         /**
          * 创建 Tooltip 属性（规范构造：校验 + 逐字段赋值）。
          */
         public Props(SceneNode target, ReadableSignal<String> text, ReadableSignal<Boolean> enabled,
-                     int delayMillis, int maxWidthPx, int maxLines, boolean breakLongWords) {
+                     int delayMillis, int maxWidthPx, int maxLines, boolean breakLongWords,
+                     Style style) {
             this.target = Objects.requireNonNull(target, "target");
             this.text = Objects.requireNonNull(text, "text");
             if (delayMillis < 0) {
@@ -110,12 +118,43 @@ public final class SceneTooltip {
             this.maxWidthPx = maxWidthPx;
             this.maxLines = maxLines;
             this.breakLongWords = breakLongWords;
+            this.style = style;
         }
 
         /** 便捷工厂：默认延时/宽度/行数、恒启用。 */
         public static Props of(SceneNode target, ReadableSignal<String> text) {
             return new Props(target, text, null, DEFAULT_DELAY_MILLIS, DEFAULT_MAX_WIDTH_PX,
                     DEFAULT_MAX_LINES);
+        }
+    }
+
+    /**
+     * Optional plain-tooltip visual style. When {@code null}, the tooltip keeps the
+     * scoped {@link SceneTheme.Role#OVERLAY} surface. Config-screen helper tooltips
+     * use this to match ModernUI's Material 3 plain tooltip:
+     * {@code colorSurfaceInverse} / {@code colorOnSurfaceInverse}, 4dp corners and
+     * bodySmall typography.
+     *
+     * @param background          fill color (ARGB)
+     * @param foreground          text color (ARGB)
+     * @param cornerRadiusPx      corner radius in pixels
+     * @param paddingHorizontalPx horizontal content padding in pixels
+     * @param paddingVerticalPx   vertical content padding in pixels
+     * @param fontSizePx          body text size in pixels
+     */
+    @Desugar
+    public record Style(int background, int foreground, int cornerRadiusPx,
+                        int paddingHorizontalPx, int paddingVerticalPx, int fontSizePx) {
+        public Style {
+            if (cornerRadiusPx < 0) {
+                throw new IllegalArgumentException("cornerRadiusPx must be >= 0");
+            }
+            if (paddingHorizontalPx < 0 || paddingVerticalPx < 0) {
+                throw new IllegalArgumentException("padding must be >= 0");
+            }
+            if (fontSizePx <= 0) {
+                throw new IllegalArgumentException("fontSizePx must be > 0");
+            }
         }
     }
 
@@ -194,10 +233,15 @@ public final class SceneTooltip {
         // 正文字号 = 目标节点链上的**字号声明**（只读投影；null = 链上没有任何声明）。
         // 声明值变化才产出新值，下游（portal 入口与换行测量的 Computed）只在真正变化时重算。
         // 无声明时不写 scope：行节点层 4a 回落 FONT_SIZE(12) —— tooltip 的既有默认观感保持不变。
-        ReadableSignal<Integer> bodyFontSize = Computed.create(declaredFontOrNull(props.target()), () -> {
-            rt.layoutDoneSignal().get();
-            return declaredFontOrNull(props.target());
-        });
+        ReadableSignal<Integer> bodyFontSize;
+        if (props.style() != null) {
+            bodyFontSize = Signal.create(Integer.valueOf(props.style().fontSizePx()));
+        } else {
+            bodyFontSize = Computed.create(declaredFontOrNull(props.target()), () -> {
+                rt.layoutDoneSignal().get();
+                return declaredFontOrNull(props.target());
+            });
+        }
         ScenePortalHandle tooltipPortal = rt.portalAnchored(visible,
                 () -> content(rt, props, bodyFontSize),
                 OverlayDismissPolicy.NONE,
@@ -227,10 +271,14 @@ public final class SceneTooltip {
      * @return portal 首选宽度（{@code maxWidthPx <= 0} 时回退默认宽）
      */
     static int portalPreferredWidthPx(Props props) {
-        if (props.maxWidthPx() <= 0) {
-            return DEFAULT_MAX_WIDTH_PX;
+        if (props.style() == null) {
+            if (props.maxWidthPx() <= 0) {
+                return DEFAULT_MAX_WIDTH_PX;
+            }
+            return props.maxWidthPx() + 2 * SceneChromeTokens.PAD_SM + 2 * BORDER_WIDTH;
         }
-        return props.maxWidthPx() + 2 * SceneChromeTokens.PAD_SM + 2 * BORDER_WIDTH;
+        int wrap = props.maxWidthPx() <= 0 ? DEFAULT_MAX_WIDTH_PX : props.maxWidthPx();
+        return wrap + 2 * props.style().paddingHorizontalPx();
     }
 
     /**
@@ -241,16 +289,29 @@ public final class SceneTooltip {
      * 任何可命中的交互单元——tooltip 不得拦截点击。</p>
      */
     private static SceneNode content(SceneRuntime rt, Props props, ReadableSignal<Integer> bodyFontSize) {
+        SceneTooltip.Style style = props.style();
         SceneNode root = SceneNode.column();
         root.setHitTestable(false);
         root.setWidthSizing(SceneNode.WidthSizing.SHRINK);
-        root.setPadding(SceneChromeTokens.PAD_SM);
-        root.setGap(2);
+        if (style != null) {
+            root.setBackgroundColor(style.background());
+            root.setCornerRadius(style.cornerRadiusPx());
+            root.setBorderWidth(0);
+            // SceneNode padding order is top, right, bottom, left.
+            root.setPadding(style.paddingVerticalPx(), style.paddingHorizontalPx(),
+                    style.paddingVerticalPx(), style.paddingHorizontalPx());
+            root.setGap(0);
+        } else {
+            root.setPadding(SceneChromeTokens.PAD_SM);
+            root.setGap(2);
+        }
         // 浮层根表面：OVERLAY 配方画在浮层根（唯一外观写入者），配方在 portal 构建调用栈内取，
         // 延迟显示时继承来源主题（withTheme 作用域）。enabled 恒真：tooltip 的显隐由 hover+延时
         // 状态机与 Props.enabled 门控，浮层自身不承接禁用态。
-        SceneSurfaceBinder.bind(rt, root, SceneThemes.surface(rt, SceneTheme.Role.OVERLAY),
-                ALWAYS_ENABLED, rt.interactionState(root));
+        if (style == null) {
+            SceneSurfaceBinder.bind(rt, root, SceneThemes.surface(rt, SceneTheme.Role.OVERLAY),
+                    ALWAYS_ENABLED, rt.interactionState(root));
+        }
 
         ReadableSignal<List<Line>> lines = Computed.create(() -> {
             // 测量字号必须与渲染字号同源（内容根 scope = 目标节点声明；无声明则同为层 4a 的 12），
@@ -274,9 +335,13 @@ public final class SceneTooltip {
             SceneNode node = new SceneNode();
             // 内容根已由 portal 入口写入目标节点的字号声明，行节点沿父链继承；
             // FONT_SIZE 降级为层 4a 回落值：仅当目标节点链上完全没有声明时兜底 12。
-            node.setFallbackFontSize(FONT_SIZE);
+            node.setFallbackFontSize(style != null ? style.fontSizePx() : FONT_SIZE);
             node.setHitTestable(false);
-            rt.bindComputed(foreground::get, node::setTextColor);
+            if (style != null) {
+                node.setTextColor(style.foreground());
+            } else {
+                rt.bindComputed(foreground::get, node::setTextColor);
+            }
             rt.bindComputed(() -> lineTextAt(lines.get(), line.index()), node::setText);
             return node;
         });

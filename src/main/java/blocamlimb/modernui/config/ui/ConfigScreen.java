@@ -394,7 +394,11 @@ public class ConfigScreen extends AbstractSceneHostWidget {
                 runtime.bind(dashboardSignal, active -> {
                     boolean on = Boolean.TRUE.equals(active);
                     content.setCollapsed(on);
-                    titleBar.setCollapsed(on);
+                    // Keep the primary tab strip mounted on the dashboard too:
+                    // collapsing it made the top app bar shrink and the whole
+                    // body (including the navigation rail) shift upward. The
+                    // tabs remain the page-level navigation; clicking one
+                    // leaves the dashboard.
                 });
                 rt().show(viewport, dashboardSignal, this::createDashboard);
             } else {
@@ -912,7 +916,8 @@ public class ConfigScreen extends AbstractSceneHostWidget {
                     sections.get(sectionIndex).title(), ConfigTheme.NAV_TAB_FONT_SIZE), maxLabelWidth);
             tab.setPreferredWidth(labelWidth + ConfigTheme.dp(24));
             ReadableSignal<Boolean> selected = Computed.create(
-                    () -> Boolean.valueOf(activeSectionSignal.get().intValue() == sectionIndex));
+                    () -> Boolean.valueOf(!Boolean.TRUE.equals(dashboardSignal.get())
+                            && activeSectionSignal.get().intValue() == sectionIndex));
             SceneNode label = text(sections.get(sectionIndex).title(),
                     Computed.create(() -> Integer.valueOf(selected.get()
                             ? ConfigTheme.PRIMARY : ConfigTheme.ON_SURFACE_VARIANT)),
@@ -929,8 +934,10 @@ public class ConfigScreen extends AbstractSceneHostWidget {
                     ? ConfigTheme.PRIMARY : 0)), indicator::setBackgroundColor);
             tab.appendChild(indicator);
             runtime.focusable(tab, ALWAYS_ENABLED);
-            runtime.on(tab, SceneEventType.CLICK, (event, context) ->
-                    activeSectionSignal.set(Integer.valueOf(sectionIndex)));
+            runtime.on(tab, SceneEventType.CLICK, (event, context) -> {
+                dashboardSignal.set(Boolean.FALSE);
+                activeSectionSignal.set(Integer.valueOf(sectionIndex));
+            });
             host.appendChild(tab);
         }
         return host;
