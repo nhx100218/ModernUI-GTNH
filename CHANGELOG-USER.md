@@ -4,7 +4,7 @@ This file is written for players. It is used by the in-game changelog, GitHub
 Release notes and the CurseForge file page. The detailed developer history is
 kept in `CHANGELOG.md`.
 
-## [2.0.3] - 2026-12-04
+## [2.1.0] - 2026-12-05
 
 ### English
 

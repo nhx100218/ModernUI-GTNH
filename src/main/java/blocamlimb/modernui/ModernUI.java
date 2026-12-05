@@ -20,8 +20,8 @@ import cpw.mods.fml.common.event.FMLServerStartingEvent;
         // Rejecting connection CLIENT 后卸载全部维度（症状：无法进入世界）。
         // 注意「显式空串」不是开发期形态：它构成空区间并拒绝一切（含自身）；精确版本相等只属于
         // 整条属性不写的形态。区间不跨 minor：2.0.0 定档后下界为 2.0.0，上界取下一 minor
-        // 边界 2.1.0（覆盖 2.0.x；与 1.x 及更早不承诺混用）。
-        acceptableRemoteVersions = "[2.0.0,2.1.0)",
+        // 边界 2.2.0（覆盖 2.1.x；与 2.0.x 及更早不承诺混用）。
+        acceptableRemoteVersions = "[2.1.0,2.2.0)",
         guiFactory = ModernUI.GUI_FACTORY)
 public class ModernUI {
 
