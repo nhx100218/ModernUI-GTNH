@@ -519,27 +519,66 @@ public class ScenePaintEngine {
             }
 
             int bgColor = node.getBackgroundColor();
-            if (bgColor != 0) {
-                if (node.isPerCornerRadius()) {
-                    out.add(PaintCommand.background(0, 0, width, height, bgColor,
-                            node.getCornerRadiusTopLeft(), node.getCornerRadiusTopRight(),
-                            node.getCornerRadiusBottomRight(), node.getCornerRadiusBottomLeft()));
-                } else {
-                    out.add(PaintCommand.background(0, 0, width, height, bgColor, node.getCornerRadius()));
-                }
-            }
-
-            // 边框宽度>0 → BORDER 命令（相对坐标，用节点边框色/宽度/圆角；编入 fragment 随 selfPaintDirty 复用）
-            // T4a：四角独立设置时走四角工厂；否则旧 uniform 路径（零变化）
             int borderW = node.getBorderWidth();
-            if (borderW > 0) {
+            int borderColor = node.getBorderColor();
+            // Thick strokes need a real ring: the 1px BORDER command path is
+            // intentionally retained for every existing component, but a
+            // >1px border is rendered as an outer edge fill plus an inset
+            // background fill. That is the only way to get a 3dp outlined card
+            // without changing the global 1px border semantics.
+            boolean thickBorder = bgColor != 0 && borderColor != 0
+                    && borderW > 1 && width > borderW * 2 && height > borderW * 2;
+            if (thickBorder) {
+                int inset = borderW;
                 if (node.isPerCornerRadius()) {
-                    out.add(PaintCommand.border(0, 0, width, height, node.getBorderColor(), borderW,
+                    out.add(PaintCommand.background(0, 0, width, height, borderColor,
+                            node.getCornerRadiusTopLeft(), node.getCornerRadiusTopRight(),
+                            node.getCornerRadiusBottomRight(), node.getCornerRadiusBottomLeft()));
+                    out.add(PaintCommand.background(inset, inset, width - inset, height - inset, bgColor,
+                            Math.max(0, node.getCornerRadiusTopLeft() - inset),
+                            Math.max(0, node.getCornerRadiusTopRight() - inset),
+                            Math.max(0, node.getCornerRadiusBottomRight() - inset),
+                            Math.max(0, node.getCornerRadiusBottomLeft() - inset)));
+                } else {
+                    out.add(PaintCommand.background(0, 0, width, height, borderColor,
+                            node.getCornerRadius()));
+                    out.add(PaintCommand.background(inset, inset, width - inset, height - inset, bgColor,
+                            Math.max(0, node.getCornerRadius() - inset)));
+                }
+                // Keep the BORDER command for the fragment contract and for
+                // callers that inspect command width; the visible stroke is
+                // the outer ring above, this command just re-strokes its 1px
+                // rim in the same color.
+                if (node.isPerCornerRadius()) {
+                    out.add(PaintCommand.border(0, 0, width, height, borderColor, borderW,
                             node.getCornerRadiusTopLeft(), node.getCornerRadiusTopRight(),
                             node.getCornerRadiusBottomRight(), node.getCornerRadiusBottomLeft()));
                 } else {
-                    out.add(PaintCommand.border(0, 0, width, height, node.getBorderColor(), borderW,
+                    out.add(PaintCommand.border(0, 0, width, height, borderColor, borderW,
                             node.getCornerRadius()));
+                }
+            } else {
+                if (bgColor != 0) {
+                    if (node.isPerCornerRadius()) {
+                        out.add(PaintCommand.background(0, 0, width, height, bgColor,
+                                node.getCornerRadiusTopLeft(), node.getCornerRadiusTopRight(),
+                                node.getCornerRadiusBottomRight(), node.getCornerRadiusBottomLeft()));
+                    } else {
+                        out.add(PaintCommand.background(0, 0, width, height, bgColor, node.getCornerRadius()));
+                    }
+                }
+
+                // 边框宽度>0 → BORDER 命令（相对坐标，用节点边框色/宽度/圆角；编入 fragment 随 selfPaintDirty 复用）
+                // T4a：四角独立设置时走四角工厂；否则旧 uniform 路径（零变化）
+                if (borderW > 0) {
+                    if (node.isPerCornerRadius()) {
+                        out.add(PaintCommand.border(0, 0, width, height, borderColor, borderW,
+                                node.getCornerRadiusTopLeft(), node.getCornerRadiusTopRight(),
+                                node.getCornerRadiusBottomRight(), node.getCornerRadiusBottomLeft()));
+                    } else {
+                        out.add(PaintCommand.border(0, 0, width, height, borderColor, borderW,
+                                node.getCornerRadius()));
+                    }
                 }
             }
         }

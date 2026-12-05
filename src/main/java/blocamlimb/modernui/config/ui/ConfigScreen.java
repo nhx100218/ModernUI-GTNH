@@ -47,6 +47,7 @@ import blocamlimb.modernui.ui.scene.input.SceneEventType;
 import blocamlimb.modernui.ui.scene.input.PlatformInputSource;
 import blocamlimb.modernui.ui.scene.layout.CrossAxisAlign;
 import blocamlimb.modernui.ui.scene.layout.LayoutBox;
+import blocamlimb.modernui.ui.scene.layout.LogicalBox;
 import blocamlimb.modernui.ui.scene.layout.MainAxisAlign;
 import blocamlimb.modernui.ui.scene.layout.SceneGeometry;
 import blocamlimb.modernui.ui.scene.input.SceneInteractionState;
@@ -67,8 +68,6 @@ import blocamlimb.modernui.ui.scene.theme.SceneThemes;
  */
 public class ConfigScreen extends AbstractSceneHostWidget {
 
-    /** bodyRow 横向间距 */
-    private static final int BODY_ROW_GAP = 12;
     /** 配置主视口滚轮平滑收敛时长。 */
     private static final int SCROLL_MOTION_MS = ConfigTheme.MOTION_STANDARD_MS;
     /** 玻璃底座恒定启用（页壳/反馈条无禁用态），供表面绑定器判定状态档。 */
@@ -141,6 +140,8 @@ public class ConfigScreen extends AbstractSceneHostWidget {
     private SceneNode navRoot;
     /** 多 section 时的 navigation + content 双栏节点。 */
     private SceneNode bodyRow;
+    /** Right-hand column: fixed top tab bar + scrolling settings viewport. */
+    private SceneNode contentColumn;
     /** 滚动容器（ROW：viewport + scrollbar 列），承载 viewport 并在其右侧叠加滚动条 */
     private SceneNode scrollContainer;
     /** 滚动条列节点（scrollContainer 内 viewport 右侧的独立列） */
@@ -340,17 +341,31 @@ public class ConfigScreen extends AbstractSceneHostWidget {
             root.setFillParentHeight(true);
             pageRoot.setFillParentWidth(true);
             root.appendChild(pageRoot);
-            pageRoot.setCrossAxisAlign(CrossAxisAlign.CENTER);
+            // The config shell must cover the whole window: no outer padding
+            // and no centered max-width panel. The navigation rail and top app
+            // bar own the screen edges, as in ModernUI's CenterFragment2.
+            pageRoot.setPadding(0);
+            pageRoot.setGap(0);
+            pageRoot.setCrossAxisAlign(CrossAxisAlign.STRETCH);
             viewport.setCrossAxisAlign(CrossAxisAlign.CENTER);
             scrollContainer.setGap(ConfigTheme.SCROLL_GAP);
 
             // shell.build 在 buildTitleBar=false 时只挂了 scrollContainer 到页壳根；ConfigScreen 需特化：
-            // 1) titleBar 字号 shell 不支持 → 自建 createTitleBar 挂页壳首位
+            // 1) titleBar 字号 shell 不支持 → 自建 createTitleBar 挂内容列首位
             // 2) 多 section 要把 scrollContainer 挂进统一侧栏 bodyRow → 摘下重挂
             pageRoot.removeChild(scrollContainer);
 
+            // The top app bar lives inside the content column, not above the
+            // whole body. On the dashboard it can disappear without changing
+            // the navigation rail's full-screen height.
+            this.contentColumn = SceneNode.column();
+            contentColumn.setFillParentHeight(true);
+            contentColumn.setFillParentWidth(true);
+            contentColumn.setGap(0);
+            contentColumn.setFlexGrow(1);
+
             this.titleBar = createTitleBar();
-            pageRoot.appendChild(titleBar);
+            contentColumn.appendChild(titleBar);
 
             // 操作条固定在页面底部，保存始终位于视觉终点且不随内容滚动。
 
@@ -381,31 +396,62 @@ public class ConfigScreen extends AbstractSceneHostWidget {
             // navPane 与底部 actionBar 都在滚动容器外；scrollContainer 仅承载 viewport + scrollbar。
             // viewport 已由 shell.build 挂入 scrollContainer，此处不再重复 appendChild。
             if (groups.size() > 1) {
-                // Material settings page：section 数量不再改变导航模式，统一使用固定左侧导航。
+                // Material settings page: full-height navigation rail flush to
+                // the left edge, a 1dp divider, then the content column
+                // (top app bar + viewport). No floating page panel.
                 this.bodyRow = SceneNode.row();
                 bodyRow.setFillParentHeight(true);
                 bodyRow.setFillParentWidth(true);
-                bodyRow.setMaxWidth(ConfigTheme.PAGE_MAX_WIDTH);
-                bodyRow.setGap(ConfigTheme.dp(BODY_ROW_GAP));
+                bodyRow.setGap(0);
                 this.navRoot = createSidebarNav(bodyRow, groups);
+
+                SceneNode navDivider = new SceneNode();
+                navDivider.setPreferredWidth(Math.max(1, ConfigTheme.dp(1)));
+                navDivider.setFillParentHeight(true);
+                navDivider.setBackgroundColor(ConfigTheme.OUTLINE_VARIANT);
+                navDivider.setHitTestable(false);
+                bodyRow.appendChild(navDivider);
+
                 scrollContainer.setFlexGrow(1);
-                bodyRow.appendChild(scrollContainer);
+                scrollContainer.setFillParentWidth(true);
+                contentColumn.appendChild(scrollContainer);
+                bodyRow.appendChild(contentColumn);
                 pageRoot.appendChild(bodyRow);
+
                 runtime.bind(dashboardSignal, active -> {
                     boolean on = Boolean.TRUE.equals(active);
                     content.setCollapsed(on);
-                    // Keep the primary tab strip mounted on the dashboard too:
-                    // collapsing it made the top app bar shrink and the whole
-                    // body (including the navigation rail) shift upward. The
-                    // tabs remain the page-level navigation; clicking one
-                    // leaves the dashboard.
+                    // Dashboard: no top app bar and no main scrollbar. The
+                    // changelog card keeps its own scrollbar. Collapsing alone
+                    // still left the title bar's preferred height and padding
+                    // in the column, which pushed the dashboard (and the
+                    // copyright) below the screen.
+                    titleBar.setCollapsed(on);
+                    titleBar.setPreferredHeight(on ? 0
+                            : ConfigTheme.BUTTON_HEIGHT + ConfigTheme.dp(8));
+                    // SceneNode padding order is top, right, bottom, left.
+                    titleBar.setPadding(on ? 0 : ConfigTheme.dp(4),
+                            on ? 0 : ConfigTheme.dp(16),
+                            on ? 0 : ConfigTheme.dp(4),
+                            on ? 0 : ConfigTheme.dp(16));
+                    titleBar.setHitTestable(!on);
+                    viewport.setScrollable(!on);
+                    if (scrollbarColumn != null) {
+                        scrollbarColumn.setCollapsed(on);
+                    }
+                    if (on) {
+                        // The dashboard is a fixed, non-scrolling page; drop any
+                        // settings scroll offset so the copyright stays visible.
+                        snapScrollOffset(0);
+                    }
                 });
                 rt().show(viewport, dashboardSignal, this::createDashboard);
             } else {
-                // 0 或 1 section：无需导航，直接挂 scrollContainer
+                // 0 或 1 section：无需导航，内容列直接铺满页壳。
                 scrollContainer.setFillParentWidth(true);
                 scrollContainer.setMaxWidth(ConfigTheme.CONTENT_MAX_WIDTH);
-                pageRoot.appendChild(scrollContainer);
+                contentColumn.appendChild(scrollContainer);
+                pageRoot.appendChild(contentColumn);
             }
 
 
@@ -504,11 +550,15 @@ public class ConfigScreen extends AbstractSceneHostWidget {
         SceneNode bar = SceneNode.column();
         bar.setPreferredHeight(0);
         bar.setFillParentWidth(true);
-        bar.setMaxWidth(ConfigTheme.PAGE_MAX_WIDTH);
         bar.setGap(2);
-        bar.setPadding(ConfigTheme.dp(16), ConfigTheme.dp(4), ConfigTheme.dp(16), ConfigTheme.dp(4));
-        // Material 3 top app bar / primary tab strip surface.
+        // SceneNode padding order is top, right, bottom, left.
+        bar.setPadding(ConfigTheme.dp(4), ConfigTheme.dp(16),
+                ConfigTheme.dp(4), ConfigTheme.dp(16));
+        // Material 3 top app bar / primary tab strip surface. It spans the
+        // whole content column (from the nav divider to the screen edge).
         bar.setBackgroundColor(ConfigTheme.SURFACE_CONTAINER_LOW);
+        bar.setCornerRadius(0);
+        bar.setBorderWidth(0);
         bar.setHitTestable(false);
         return bar;
     }
@@ -699,15 +749,15 @@ public class ConfigScreen extends AbstractSceneHostWidget {
         SceneNode nav = SceneNode.column();
         nav.setPreferredWidth(ConfigTheme.NAV_PANE_WIDTH);
         nav.setFillParentHeight(true);
-        nav.setPadding(ConfigTheme.NAV_PADDING);
-        nav.setGap(ConfigTheme.NAV_GAP);
-        SceneInteractionState navInteraction = runtime.interactionState(nav);
-        navInteraction.hovered();
-        navInteraction.pressed();
-        navInteraction.focused();
-        SceneSurfaceBinder.bind(runtime, nav,
-                SceneThemes.surface(runtime, SceneTheme.Role.TOOLBAR),
-                ALWAYS_ENABLED, navInteraction);
+        nav.setPadding(0);
+        nav.setGap(ConfigTheme.dp(4));
+        nav.setMainAxisAlign(MainAxisAlign.CENTER);
+        nav.setCrossAxisAlign(CrossAxisAlign.CENTER);
+        // ModernUI CenterFragment2: the rail is a full-height
+        // colorSurfaceContainer strip, not a floating rounded panel.
+        nav.setBackgroundColor(ConfigTheme.SURFACE_CONTAINER_TONE);
+        nav.setCornerRadius(0);
+        nav.setBorderWidth(0);
 
         SceneImageSource[] icons = navIcons();
         nav.appendChild(createNavItem(icons, 3, "modernui.config.group.home",
@@ -735,8 +785,8 @@ public class ConfigScreen extends AbstractSceneHostWidget {
         SceneNode item = SceneNode.column();
         item.setFillParentWidth(true);
         item.setPreferredHeight(ConfigTheme.NAV_ITEM_HEIGHT);
-        item.setPadding(ConfigTheme.NAV_ITEM_PADDING_H, ConfigTheme.NAV_ITEM_PADDING_V,
-                ConfigTheme.NAV_ITEM_PADDING_H, ConfigTheme.NAV_ITEM_PADDING_V);
+        item.setPadding(ConfigTheme.NAV_ITEM_PADDING_V, ConfigTheme.NAV_ITEM_PADDING_H,
+                ConfigTheme.NAV_ITEM_PADDING_V, ConfigTheme.NAV_ITEM_PADDING_H);
         item.setGap(ConfigTheme.dp(4));
         item.setCrossAxisAlign(CrossAxisAlign.CENTER);
         item.setCursor(SceneCursor.POINTER);
@@ -878,7 +928,6 @@ public class ConfigScreen extends AbstractSceneHostWidget {
     private SceneNode createTopTabs() {
         SceneNode host = SceneNode.column();
         host.setFillParentWidth(true);
-        host.setMaxWidth(ConfigTheme.PAGE_MAX_WIDTH);
         host.setPreferredHeight(ConfigTheme.BUTTON_HEIGHT);
         for (int i = 0; i < groups.size(); i++) {
             final int groupIndex = i;
@@ -902,7 +951,9 @@ public class ConfigScreen extends AbstractSceneHostWidget {
             SceneNode tab = SceneNode.column();
             tab.setWidthSizing(SceneNode.WidthSizing.SHRINK);
             tab.setPreferredHeight(ConfigTheme.BUTTON_HEIGHT);
-            tab.setPadding(ConfigTheme.dp(12), ConfigTheme.dp(8), ConfigTheme.dp(12), ConfigTheme.dp(8));
+            // SceneNode padding order is top, right, bottom, left.
+            tab.setPadding(ConfigTheme.dp(8), ConfigTheme.dp(12),
+                    ConfigTheme.dp(8), ConfigTheme.dp(12));
             tab.setGap(ConfigTheme.dp(4));
             // Material 3 primary tabs: transparent container, text-only state,
             // and a 3dp primary indicator under the selected tab.
@@ -959,12 +1010,16 @@ public class ConfigScreen extends AbstractSceneHostWidget {
         // row gets the remaining height explicitly: flexGrow inside a
         // scrollable column resolves against the viewport, not this root.
         runtime.bind(runtime.layoutDoneSignal(), done -> {
-            Object cached = bodyRow == null ? null : bodyRow.getCachedLayout();
-            if (!(cached instanceof LayoutBox)) {
+            LogicalBox viewportBox = runtime.logicalBox().get();
+            if (!viewportBox.isPresent()) {
                 return;
             }
+            // Use the host viewport height, not bodyRow's current content
+            // height: while the dashboard is mounted, bodyRow is content-driven,
+            // so reading it here creates a grow feedback loop and pushes the
+            // copyright off-screen.
             int target = Math.max(ConfigTheme.dp(240),
-                    ((LayoutBox) cached).getHeight() - ConfigTheme.dp(28));
+                    viewportBox.heightPx() - 2 * ConfigTheme.dp(14));
             if (root.getPreferredHeight() != target) {
                 root.setPreferredHeight(target);
             }

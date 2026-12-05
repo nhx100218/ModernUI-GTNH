@@ -245,8 +245,9 @@ public final class ConfigTheme {
                 return solid(SURFACE_LOWEST, SURFACE_LOW, SURFACE, 0xFFC9B6B0, dp(6));
             case GROUP:
                 // ModernUI ThemeControl.makeOutlinedCard: colorSurface fill, a flat
-                // 1dp colorOutlineVariant stroke and a 12dp radius. The relief
-                // channel is disabled so the outline stays a crisp gray line
+                // colorOutlineVariant stroke and a 12dp radius. The config page
+                // uses a 3dp stroke so the outline reads clearly at every GUI
+                // scale. The relief channel is disabled so it stays a crisp line
                 // instead of the glass bevel used by the other solid roles.
                 return outlinedCard(SURFACE, SURFACE_LOW, SURFACE_LOWEST, OUTLINE_VARIANT, dp(12));
             case OVERLAY:
@@ -293,15 +294,16 @@ public final class ConfigTheme {
      * Flat MD3 outlined surface (upstream {@code ThemeControl.makeOutlinedCard}).
      *
      * <p>The relief channel is explicitly disabled: the regular solid roles
-     * render their edge as a translucent glass bevel, which is not the 1dp
-     * opaque outline that Material 3 outlined cards use.</p>
+     * render their edge as a translucent glass bevel, which is not the flat
+     * opaque outline that Material 3 outlined cards use. The width is kept at
+     * 3dp so the border remains visible on high-DPI GUIs.</p>
      */
     private static SceneSurfaceStyle outlinedCard(int idle, int hover, int pressed,
                                                   int edge, int radius) {
         return SceneSurfaceStyle.builder()
                 .backdrop(null)
                 .cornerRadius(radius)
-                .borderWidth(1)
+                .borderWidth(Math.max(1, dp(3)))
                 .focusEdge(PRIMARY)
                 .reliefDisabled(true)
                 .idle(new SceneSurfaceStyle.StateStyle(idle, edge, 0.0F, 0.0F))

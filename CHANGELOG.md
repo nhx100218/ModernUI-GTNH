@@ -9,7 +9,7 @@
 - Smooth wheel scrolling now scales with event frequency and wheel delta; slow notches stay at 1x, rapid bursts climb through 1.6x / 2.4x / 3.6x / 5.2x / 7.5x / 10x.
 - Source tree flattened: the legacy `nhx100218` package is gone and the old UILib/enhancement packages now live under `blocamlimb.modernui` (`api`, `client`, `config`, `font`, `graphics`, `i18n`, `internal`, `mixin`, `net`, `resource`, `server`, `ui`, `util`).
 - The 1.7.10 server-list gradient is drawn as one rich-text line per row instead of one `drawString` call per glyph, removing the extra inter-character spacing.
-- The config screen now uses ModernUI's Material 3 structure while keeping the warm palette: a fixed-height navigation rail and top app bar across dashboard/settings pages, primary tabs, 1dp `outlineVariant` outlined cards (flat `ThemeControl.makeOutlinedCard` stroke instead of the glass bevel), and inverse-surface MD3 plain tooltips. The slider returned to the warm MD3 look; duplicate composite-field labels and the old two-column list layout remain removed.
+- The config shell now mirrors ModernUI's `CenterFragment2`/`PreferencesFragment` layout: a full-height navigation rail flush to the left edge, a top tab bar inside the content column (hidden on the dashboard), no main scrollbar on the dashboard, a pinned copyright, and 3dp `outlineVariant` outlined cards. The existing warm palette and slider look are preserved, and hover descriptions use inverse-surface MD3 plain tooltips.
 - The font fragment shader applies `brightnessGain` only to near-white, low-saturation text so 16-colour dark/light pairs stay distinct.
 - Italic and bold-italic glyphs are pre-warmed during the loading screen.
 - Server MOTDs are left to MiniMOTD/vanilla when the handshake protocol is unknown; the manual status JSON now has a fallback FML `modinfo` block.
@@ -25,7 +25,7 @@
 - 平滑滚轮会按连续事件频率和滚轮增量加速：单格慢滚保持 1x，快速连续滚动逐级提升到 1.6x / 2.4x / 3.6x / 5.2x / 7.5x / 10x。
 - 源码目录已扁平化：删除旧的 `nhx100218` 包，原 UILib/enhance 内容合并到 `blocamlimb.modernui` 下的 `api`、`client`、`config`、`font`、`graphics`、`i18n`、`internal`、`mixin`、`net`、`resource`、`server`、`ui`、`util`。
 - 1.7.10 服务器列表渐变改为每行一次富文本绘制，不再逐字符 `drawString`，消除额外字间距。
-- 设置界面沿用暖色主题，同时采用 ModernUI 的 Material 3 结构：主页与设置页共用的固定高度导航栏和顶部应用栏、主标签、1dp `outlineVariant` 描边卡片（平移 `ThemeControl.makeOutlinedCard` 的平面描边，不再走玻璃倒角）以及反色表面的 MD3 普通提示框；滑条恢复暖色 MD3 外观，重复的复合字段标签和旧双列列表布局继续移除。
+- 配置页外壳现在对齐 ModernUI 的 `CenterFragment2`/`PreferencesFragment` 布局：导航栏贴左并铺满整高，顶部标签栏位于内容列内（主页隐藏），主页不显示主滚动条，版权固定在底部，卡片使用 3dp `outlineVariant` 描边；保留暖色主题和滑条外观，悬停说明使用反色表面的 MD3 普通提示框。
 - 字体片元着色器只对接近白色、低饱和度的文字应用 `brightnessGain`，保持 16 色深/浅色可区分。
 - 斜体与粗斜体字形在加载界面预生成。
 - 无法获取握手协议时，服务端 MOTD 交给 MiniMOTD/原版处理；手写状态 JSON 增加 FML `modinfo` 兜底。
