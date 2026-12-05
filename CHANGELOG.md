@@ -6,7 +6,8 @@
 
 #### Changed
 
-- Smooth wheel scrolling now scales with event frequency and wheel delta; slow notches stay at 1x, rapid bursts reach 2.5x.
+- Smooth wheel scrolling now scales with event frequency and wheel delta; slow notches stay at 1x, rapid bursts climb through 1.6x / 2.4x / 3.6x / 5.2x / 7.5x / 10x.
+- Source tree flattened: the legacy `nhx100218` package is gone and the old UILib/enhancement packages now live under `blocamlimb.modernui` (`api`, `client`, `config`, `font`, `graphics`, `i18n`, `internal`, `mixin`, `net`, `resource`, `server`, `ui`, `util`).
 - The 1.7.10 server-list gradient is drawn as one rich-text line per row instead of one `drawString` call per glyph, removing the extra inter-character spacing.
 - The font fragment shader applies `brightnessGain` only to near-white, low-saturation text so 16-colour dark/light pairs stay distinct.
 - Italic and bold-italic glyphs are pre-warmed during the loading screen.
@@ -20,7 +21,8 @@
 
 #### 变更
 
-- 平滑滚轮会按连续事件频率和滚轮增量加速：单格慢滚保持 1x，快速连续滚动最高 2.5x。
+- 平滑滚轮会按连续事件频率和滚轮增量加速：单格慢滚保持 1x，快速连续滚动逐级提升到 1.6x / 2.4x / 3.6x / 5.2x / 7.5x / 10x。
+- 源码目录已扁平化：删除旧的 `nhx100218` 包，原 UILib/enhance 内容合并到 `blocamlimb.modernui` 下的 `api`、`client`、`config`、`font`、`graphics`、`i18n`、`internal`、`mixin`、`net`、`resource`、`server`、`ui`、`util`。
 - 1.7.10 服务器列表渐变改为每行一次富文本绘制，不再逐字符 `drawString`，消除额外字间距。
 - 字体片元着色器只对接近白色、低饱和度的文字应用 `brightnessGain`，保持 16 色深/浅色可区分。
 - 斜体与粗斜体字形在加载界面预生成。

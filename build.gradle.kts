@@ -50,7 +50,7 @@ tasks.withType<JavaCompile>().configureEach {
 }
 
 // ============================================================================
-// 内部开发工具（main 域 blocamlimb.nhx100218.modernui.uilib.internal.devtools）
+// 内部开发工具（main 域 blocamlimb.modernui.internal.devtools）
 // 含 headless 出图、scene 测试场地（playground）、磨玻璃实验室（glass）、网络自检端点
 // （NetSelfCheck* / NetRuntimeSelfChecks）与开发环境完整命令（ModernUiClientCommand /
 // DevToolsClientBootstrap）。定位与顶层语义见
@@ -59,11 +59,11 @@ tasks.withType<JavaCompile>().configureEach {
 // build/classes，不进入任何产物。发布产物内保留的 /modernui 通道命令在 client.command，
 // 由 ClientProxy 按「开发环境 + 类存在」双重探测择一注册。
 // ============================================================================
-val internalDevToolsPackagePath = "blocamlimb/nhx100218/modernui/uilib/internal/devtools"
+val internalDevToolsPackagePath = "blocamlimb/modernui/internal/devtools"
 // Legacy custom chat bar (chat3) is no longer shipped; the mod uses vanilla chat
 // with the enhancement mixins. Keep the source around for reference/tests, but
 // never package it.
-val legacyChatPackagePath = "blocamlimb/nhx100218/modernui/uilib/internal/chat3"
+val legacyChatPackagePath = "blocamlimb/modernui/internal/chat3"
 
 // 1) Jar 型产物统一排除（jar / shadowJar / sourcesJar / apiJar）。
 //    reobfJar 是 ReobfuscatedJar（非 Jar 子类、无 exclude），吃的是 dev jar 产物，排除随输入传播——由下面的门禁实测确认。
@@ -178,7 +178,7 @@ abstract class ExportHeadlessClasspath : DefaultTask() {
             append("-Xmx2g").append('\n')
             append("-cp").append('\n')
             append(unique.joinToString(File.pathSeparator)).append('\n')
-            append("blocamlimb.nhx100218.modernui.uilib.internal.devtools.headless.HeadlessShotMain").append('\n')
+            append("blocamlimb.modernui.internal.devtools.headless.HeadlessShotMain").append('\n')
         })
         val java = javaExecutable.get()
         writeLauncher(directory, java, "shot-args.txt", "modernui-shot.bat")
@@ -195,7 +195,7 @@ abstract class ExportHeadlessClasspath : DefaultTask() {
             append("-Xmx2g").append('\n')
             append("-cp").append('\n')
             append(fullOrdered.joinToString(File.pathSeparator)).append('\n')
-            append("blocamlimb.nhx100218.modernui.uilib.internal.devtools.headless.HeadlessShotMain").append('\n')
+            append("blocamlimb.modernui.internal.devtools.headless.HeadlessShotMain").append('\n')
         })
         writeLauncher(directory, java, "shot-args-full.txt", "modernui-shot-full.bat")
         logger.lifecycle("exportHeadlessClasspath: " + unique.size + " 项 -> " + classpathFile
