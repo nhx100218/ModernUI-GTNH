@@ -226,7 +226,7 @@ public final class SimpleListFieldRenderer implements FieldRenderer {
         // G15/SimpleList 销账：Props 只含数据与行为入参（标题/占位文案、回调、min/max、draggable），
         // 无任何样式/色值分量——表面与前景全部归已主题化的 SceneSimpleList 本体（G12）自持。
         SceneSimpleList.Props props = SceneSimpleList.Props.builder(localItems)
-                .label(FieldRenderSupport.labelOf(spec))
+                .label("")
                 .placeholder("")
                 .onItemsChanged(items -> bridge.commit(path, adapter, items,
                         DraftListBridge.CommitMode.CONTROL_ALREADY_SET))

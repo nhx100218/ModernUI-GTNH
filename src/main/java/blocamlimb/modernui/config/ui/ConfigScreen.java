@@ -502,6 +502,9 @@ public class ConfigScreen extends AbstractSceneHostWidget {
         bar.setFillParentWidth(true);
         bar.setMaxWidth(ConfigTheme.PAGE_MAX_WIDTH);
         bar.setGap(2);
+        bar.setPadding(ConfigTheme.dp(16), ConfigTheme.dp(4), ConfigTheme.dp(16), ConfigTheme.dp(4));
+        // Material 3 top app bar / primary tab strip surface.
+        bar.setBackgroundColor(ConfigTheme.SURFACE_CONTAINER_LOW);
         bar.setHitTestable(false);
         return bar;
     }
@@ -743,13 +746,13 @@ public class ConfigScreen extends AbstractSceneHostWidget {
         iconPill.setMainAxisAlign(MainAxisAlign.CENTER);
         runtime.bind(Computed.create(() -> {
             if (selected.get()) {
-                return Integer.valueOf(0xFF3A2A27);
+                return Integer.valueOf(ConfigTheme.SECONDARY_CONTAINER);
             }
             if (interaction.pressed().get()) {
-                return Integer.valueOf(0xFF44312C);
+                return Integer.valueOf(ConfigTheme.SURFACE_CONTAINER_HIGH);
             }
             if (interaction.hovered().get()) {
-                return Integer.valueOf(0xFF2A1F1D);
+                return Integer.valueOf(ConfigTheme.SURFACE_CONTAINER);
             }
             return Integer.valueOf(0);
         }), iconPill::setBackgroundColor);
@@ -765,7 +768,7 @@ public class ConfigScreen extends AbstractSceneHostWidget {
         item.appendChild(iconPill);
 
         item.appendChild(text(ConfigText.tr(title), Computed.create(() ->
-                Integer.valueOf(selected.get() ? 0xFFFFB5A1 : 0xFFD8C2BC)),
+                Integer.valueOf(selected.get() ? ConfigTheme.SECONDARY : ConfigTheme.ON_SURFACE_VARIANT)),
                 ConfigTheme.FONT_SUBTITLE));
         runtime.focusable(item, ALWAYS_ENABLED);
         runtime.on(item, SceneEventType.CLICK, (event, context) -> action.run());
@@ -895,13 +898,13 @@ public class ConfigScreen extends AbstractSceneHostWidget {
             SceneNode tab = SceneNode.column();
             tab.setWidthSizing(SceneNode.WidthSizing.SHRINK);
             tab.setPreferredHeight(ConfigTheme.BUTTON_HEIGHT);
-            tab.setPadding(ConfigTheme.dp(10), ConfigTheme.dp(8), ConfigTheme.dp(10), ConfigTheme.dp(8));
+            tab.setPadding(ConfigTheme.dp(12), ConfigTheme.dp(8), ConfigTheme.dp(12), ConfigTheme.dp(8));
             tab.setGap(ConfigTheme.dp(4));
-            // The page shell became transparent; sub-tabs need their own tonal
-            // surface so the tab row remains readable over the world.
-            tab.setCornerRadius(ConfigTheme.dp(12));
-            tab.setBorderWidth(1);
-            tab.setBorderColor(0xFF53433F);
+            // Material 3 primary tabs: transparent container, text-only state,
+            // and a 3dp primary indicator under the selected tab.
+            tab.setCornerRadius(0);
+            tab.setBorderWidth(0);
+            tab.setBackgroundColor(0x00000000);
             tab.setCrossAxisAlign(CrossAxisAlign.CENTER);
             tab.setMainAxisAlign(MainAxisAlign.CENTER);
             tab.setCursor(SceneCursor.POINTER);
@@ -910,12 +913,9 @@ public class ConfigScreen extends AbstractSceneHostWidget {
             tab.setPreferredWidth(labelWidth + ConfigTheme.dp(24));
             ReadableSignal<Boolean> selected = Computed.create(
                     () -> Boolean.valueOf(activeSectionSignal.get().intValue() == sectionIndex));
-            runtime.bind(Computed.create(() -> Integer.valueOf(selected.get()
-                    ? ConfigTheme.SURFACE_CONTAINER_HIGH : ConfigTheme.SURFACE_CONTAINER)),
-                    tab::setBackgroundColor);
             SceneNode label = text(sections.get(sectionIndex).title(),
                     Computed.create(() -> Integer.valueOf(selected.get()
-                            ? 0xFFFFB5A1 : 0xFFD8C2BC)),
+                            ? ConfigTheme.PRIMARY : ConfigTheme.ON_SURFACE_VARIANT)),
                     ConfigTheme.NAV_TAB_FONT_SIZE);
             label.setMaxTextWidth(maxLabelWidth);
             label.setMaxLines(1);
@@ -926,7 +926,7 @@ public class ConfigScreen extends AbstractSceneHostWidget {
             indicator.setCornerRadius(ConfigTheme.dp(2));
             indicator.setPreferredWidth(labelWidth);
             runtime.bind(Computed.create(() -> Integer.valueOf(selected.get()
-                    ? 0xFFFFB5A1 : 0)), indicator::setBackgroundColor);
+                    ? ConfigTheme.PRIMARY : 0)), indicator::setBackgroundColor);
             tab.appendChild(indicator);
             runtime.focusable(tab, ALWAYS_ENABLED);
             runtime.on(tab, SceneEventType.CLICK, (event, context) ->
@@ -995,7 +995,7 @@ public class ConfigScreen extends AbstractSceneHostWidget {
         version.setText(ConfigText.tr("modernui.dashboard.version")
                 .replace("{version}", ModernUI.VERSION));
         version.setFontSize(ConfigTheme.FONT_SUBTITLE);
-        version.setTextColor(0xFF8F7B75);
+        version.setTextColor(ConfigTheme.MUTED_COLOR);
         version.setHitTestable(false);
         left.appendChild(version);
 
@@ -1006,7 +1006,7 @@ public class ConfigScreen extends AbstractSceneHostWidget {
         SceneNode divider = new SceneNode();
         divider.setPreferredHeight(Math.max(1, ConfigTheme.dp(1)));
         divider.setFillParentWidth(true);
-        divider.setBackgroundColor(0xFF53433F);
+        divider.setBackgroundColor(ConfigTheme.OUTLINE_VARIANT);
         right.appendChild(divider);
         right.appendChild(dashboardChangelog(changelog));
         right.appendChild(dashboardLink("modernui.dashboard.fullChangelog",
@@ -1019,7 +1019,7 @@ public class ConfigScreen extends AbstractSceneHostWidget {
         SceneNode copyright = new SceneNode();
         copyright.setText("Copyright \u00a9 2019-2026 BloCamLimb. All rights reserved.");
         copyright.setFontSize(ConfigTheme.dp(12));
-        copyright.setTextColor(0xFF8F7B75);
+        copyright.setTextColor(ConfigTheme.MUTED_COLOR);
         copyright.setTextHorizontalAlign(TextHorizontalAlign.CENTER);
         copyright.setFillParentWidth(true);
         copyright.setHitTestable(false);
@@ -1067,12 +1067,12 @@ public class ConfigScreen extends AbstractSceneHostWidget {
         interaction.pressed();
         runtime.bindComputed(() -> {
             if (Boolean.TRUE.equals(interaction.pressed().get())) {
-                return Integer.valueOf(0xFFFFF1EC);
+                return Integer.valueOf(ConfigTheme.PRIMARY);
             }
             if (Boolean.TRUE.equals(interaction.hovered().get())) {
-                return Integer.valueOf(0xFFFFD9CF);
+                return Integer.valueOf(ConfigTheme.PRIMARY_CONTAINER);
             }
-            return Integer.valueOf(0xFFFFB5A1);
+            return Integer.valueOf(ConfigTheme.PRIMARY);
         }, node::setTextColor);
         runtime.on(node, SceneEventType.CLICK, (event, context) -> openUrl(url));
         return node;
@@ -1109,7 +1109,7 @@ public class ConfigScreen extends AbstractSceneHostWidget {
             SceneNode line = new SceneNode();
             line.setText(changelog.lines.get(i));
             line.setFontSize(ConfigTheme.dp(13));
-            line.setTextColor(0xFFD8C2BC);
+            line.setTextColor(ConfigTheme.ON_SURFACE_VARIANT);
             line.setLineHeightMultiplier(1.25D);
             line.setMaxTextWidth(initialWrap);
             line.setHitTestable(false);
@@ -1185,7 +1185,7 @@ public class ConfigScreen extends AbstractSceneHostWidget {
         SceneNode node = new SceneNode();
         node.setText(title);
         node.setFontSize(ConfigTheme.FONT_TITLE);
-        node.setTextColor(0xFFFFB5A1);
+        node.setTextColor(ConfigTheme.PRIMARY);
         node.setMaxLines(2);
         node.setHitTestable(false);
         return node;
@@ -1195,7 +1195,7 @@ public class ConfigScreen extends AbstractSceneHostWidget {
         SceneNode node = new SceneNode();
         node.setText(body.replace("\\n", "\n"));
         node.setFontSize(ConfigTheme.FONT_LABEL);
-        node.setTextColor(0xFFD8C2BC);
+        node.setTextColor(ConfigTheme.ON_SURFACE_VARIANT);
         node.setMaxTextWidth(ConfigTheme.dp(470));
         node.setLineHeightMultiplier(1.25D);
         node.setHitTestable(false);
@@ -1273,7 +1273,7 @@ public class ConfigScreen extends AbstractSceneHostWidget {
                 divider.setPreferredHeight(Math.max(1, ConfigTheme.dp(1)));
                 divider.setFillParentWidth(true);
                 divider.setMargin(0, ConfigTheme.dp(12), 0, ConfigTheme.dp(12));
-                divider.setBackgroundColor(0xFF322825);
+                divider.setBackgroundColor(ConfigTheme.OUTLINE_VARIANT);
                 card.appendChild(divider);
             }
         }

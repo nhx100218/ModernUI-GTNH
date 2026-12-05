@@ -64,18 +64,25 @@ public final class FieldShellBinder {
         ReadableSignal<FormTheme> themeSignal = FormThemes.resolve(rt);
         FormTheme theme = themeSignal.get();
 
-        SceneNode row = SceneNode.row();
+        // MD3 list rows keep a single-line control at the trailing edge. Large
+        // composite controls (string lists, structured lists) need the full
+        // row width, with the label above the control.
+        boolean wide = controlHeight > ConfigTheme.INPUT_HEIGHT;
+        SceneNode row = wide ? SceneNode.column() : SceneNode.row();
         row.setFillParentWidth(true);
         row.setPadding(theme.cardPad());
-        row.setGap(theme.cardPad());
-        row.setCrossAxisAlign(CrossAxisAlign.CENTER);
+        row.setGap(wide ? ConfigTheme.dp(8) : theme.cardPad());
+        row.setCrossAxisAlign(wide ? CrossAxisAlign.STRETCH : CrossAxisAlign.CENTER);
 
         SceneNode left = SceneNode.column();
-        left.setFlexGrow(1);
+        left.setFlexGrow(wide ? 0 : 1);
+        if (wide) {
+            left.setFillParentWidth(true);
+        }
         left.setGap(ConfigTheme.dp(2));
         left.setMainAxisAlign(MainAxisAlign.CENTER);
 
-        SceneNode label = text(FieldRenderSupport.labelOf(spec), theme.textColor(), theme.fontLabel());
+        SceneNode label = text(FieldRenderSupport.labelOf(spec), theme.textColor(), ConfigTheme.FONT_LABEL);
         label.setMaxTextWidth(ConfigTheme.dp(520));
         label.setMaxLines(1);
         label.setEllipsis(true);
@@ -89,7 +96,7 @@ public final class FieldShellBinder {
                     ConfigTheme.dp(420), 0, true));
         }
 
-        SceneNode error = text("", theme.errorColor(), theme.fontError());
+        SceneNode error = text("", theme.errorColor(), ConfigTheme.FONT_ERROR);
         error.setMaxTextWidth(ConfigTheme.dp(520));
         error.setMaxLines(2);
         error.setEllipsis(true);
@@ -98,32 +105,45 @@ public final class FieldShellBinder {
         left.appendChild(error);
 
         SceneNode right = SceneNode.column();
-        right.setPreferredWidth(ConfigTheme.dp(400));
-        right.setMainAxisAlign(MainAxisAlign.CENTER);
-        right.setCrossAxisAlign(CrossAxisAlign.END);
+        if (wide) {
+            right.setFillParentWidth(true);
+            right.setMainAxisAlign(MainAxisAlign.START);
+            right.setCrossAxisAlign(CrossAxisAlign.START);
+        } else {
+            right.setPreferredWidth(ConfigTheme.dp(400));
+            right.setMainAxisAlign(MainAxisAlign.CENTER);
+            right.setCrossAxisAlign(CrossAxisAlign.END);
+        }
         SceneNode control = controlFn.get();
         if (control != null) {
             if (controlHeight > 0) {
-                control.setPreferredHeight(controlHeight);
+                // Material 3 dense field height for single-line controls; the
+                // taller multi-line list viewports keep their own height.
+                control.setPreferredHeight(Math.max(controlHeight, ConfigTheme.INPUT_HEIGHT));
+            }
+            if (wide) {
+                control.setFillParentWidth(true);
             }
             right.appendChild(control);
         }
 
         row.appendChild(left);
         row.appendChild(right);
-        rt.bind(rt.layoutDoneSignal(), epoch -> Effect.untrack(() -> {
-            LogicalBox viewport = rt.logicalBox().get();
-            if (!viewport.isPresent()) {
-                right.setTransform(Transform.translate(0.0f, 0.0f));
-                return;
-            }
-            AnchorRect box = SceneGeometry.absoluteBox(control, 0, 0);
-            int maxRight = maxRight(control, 0, 0);
-            int overflow = maxRight - (viewport.widthPx() - ConfigTheme.dp(8));
-            int shift = Math.min(Math.max(0, overflow),
-                    Math.max(0, box.getX() - ConfigTheme.dp(8)));
-            right.setTransform(Transform.translate(-shift, 0.0f));
-        }));
+        if (!wide) {
+            rt.bind(rt.layoutDoneSignal(), epoch -> Effect.untrack(() -> {
+                LogicalBox viewport = rt.logicalBox().get();
+                if (!viewport.isPresent()) {
+                    right.setTransform(Transform.translate(0.0f, 0.0f));
+                    return;
+                }
+                AnchorRect box = SceneGeometry.absoluteBox(control, 0, 0);
+                int maxRight = maxRight(control, 0, 0);
+                int overflow = maxRight - (viewport.widthPx() - ConfigTheme.dp(8));
+                int shift = Math.min(Math.max(0, overflow),
+                        Math.max(0, box.getX() - ConfigTheme.dp(8)));
+                right.setTransform(Transform.translate(-shift, 0.0f));
+            }));
+        }
         return row;
     }
 
