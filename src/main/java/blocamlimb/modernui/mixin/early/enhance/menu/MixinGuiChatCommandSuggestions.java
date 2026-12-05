@@ -54,15 +54,28 @@ public abstract class MixinGuiChatCommandSuggestions {
     @Unique
     private final Deque<String> modernui$requests = new ArrayDeque<String>();
 
+    /**
+     * When chat is opened by pressing "/" (instead of T then "/"), 26.3 keeps
+     * the suggestion list hidden until the player presses Tab. Server replies
+     * that arrive in the meantime must not pop it open on their own.
+     */
+    @Unique
+    private boolean modernui$suppressPopupUntilTab;
+
     @Inject(method = "initGui", at = @At("RETURN"))
     private void modernui$resetPopup(CallbackInfo callbackInfo) {
         ChatCommandSuggestions.bindField(inputField);
         ChatCommandSuggestions.reset();
         modernui$requests.clear();
+        modernui$suppressPopupUntilTab = false;
         if (inputField != null) {
-            // Opening chat with "/" must show the popup immediately.
-            ChatCommandSuggestions.onInput(inputField.getText(), inputField.getCursorPosition());
-            if (inputField.getText().startsWith("/")) {
+            String text = inputField.getText();
+            boolean openedWithSlash = text != null && text.startsWith("/");
+            modernui$suppressPopupUntilTab = openedWithSlash;
+            if (!openedWithSlash) {
+                ChatCommandSuggestions.onInput(text, inputField.getCursorPosition());
+            }
+            if (openedWithSlash) {
                 modernui$fetchCommandList();
                 modernui$maybeFetchArguments();
             }
@@ -74,6 +87,7 @@ public abstract class MixinGuiChatCommandSuggestions {
         ChatCommandSuggestions.bindField(null);
         ChatCommandSuggestions.reset();
         modernui$requests.clear();
+        modernui$suppressPopupUntilTab = false;
     }
 
     @Inject(method = "keyTyped", at = @At("HEAD"), cancellable = true)
@@ -81,6 +95,7 @@ public abstract class MixinGuiChatCommandSuggestions {
         if (keyCode != 15) {
             return;
         }
+        modernui$suppressPopupUntilTab = false;
         if (ChatCommandSuggestions.tabComplete(inputField, GuiScreen.isShiftKeyDown())) {
             // The popup owns this Tab; skip vanilla's C14 request and chat line.
             callbackInfo.cancel();
@@ -100,6 +115,9 @@ public abstract class MixinGuiChatCommandSuggestions {
             }
             return;
         }
+        // Typing after the initial slash shows suggestions immediately, even
+        // when the chat was opened with "/".
+        modernui$suppressPopupUntilTab = false;
         ChatCommandSuggestions.onInput(inputField.getText(), inputField.getCursorPosition());
         if (inputField.getText().startsWith("/")) {
             modernui$fetchCommandList();
@@ -122,13 +140,17 @@ public abstract class MixinGuiChatCommandSuggestions {
         if (REQUEST_COMMANDS.equals(request)) {
             ClientCommandCompletionProvider.learnCommands(options);
             ClientCommandCompletionProvider.markCommandListFetched();
-            ChatCommandSuggestions.onInput(inputField.getText(), inputField.getCursorPosition());
+            if (!modernui$suppressPopupUntilTab) {
+                ChatCommandSuggestions.onInput(inputField.getText(), inputField.getCursorPosition());
+            }
             modernui$maybeFetchArguments();
             return;
         }
         if (request.startsWith(REQUEST_ARGUMENT)) {
             ClientCommandCompletionProvider.learnArguments(request.substring(REQUEST_ARGUMENT.length()), options);
-            ChatCommandSuggestions.onInput(inputField.getText(), inputField.getCursorPosition());
+            if (!modernui$suppressPopupUntilTab) {
+                ChatCommandSuggestions.onInput(inputField.getText(), inputField.getCursorPosition());
+            }
             modernui$maybeFetchArguments();
             return;
         }

@@ -94,20 +94,58 @@ public final class ServerTabService {
     }
 
     /**
-     * TabTPS-style metrics line: the integer part is green, the decimal part
-     * dark green. Labels stay grey.
+     * TabTPS-style metrics line. The old implementation switched to dark green
+     * exactly at the decimal point; TabTPS instead fades the colour character
+     * by character from green to dark green across the whole number. ModernUI's
+     * font pipeline understands {@code §x§r§r§g§g§b§b}, so emit an exact RGB
+     * gradient instead of a two-tone split.
      */
     private static String metricsLine() {
-        return "&7TPS: " + twoTone(ServerMetrics.formatTps())
-                + "  &7MSPT: " + twoTone(ServerMetrics.formatMspt());
+        return "&7TPS: " + gradient(ServerMetrics.formatTps(), 0x55FF55, 0x00AA00)
+                + "  &7MSPT: " + gradient(ServerMetrics.formatMspt(), 0x55FF55, 0x00AA00);
     }
 
-    private static String twoTone(String value) {
-        int dot = value.indexOf('.');
-        if (dot < 0) {
-            return "&a" + value;
+    private static String gradient(String value, int from, int to) {
+        if (value == null || value.isEmpty()) {
+            return "";
         }
-        return "&a" + value.substring(0, dot) + "&2" + value.substring(dot);
+        int length = value.length();
+        StringBuilder out = new StringBuilder(length * 14);
+        for (int i = 0; i < length; i++) {
+            float t = length <= 1 ? 0.0F : (float) i / (float) (length - 1);
+            appendHexColor(out, lerp(from, to, t));
+            out.append(value.charAt(i));
+        }
+        return out.toString();
+    }
+
+    private static void appendHexColor(StringBuilder out, int rgb) {
+        out.append('\u00a7').append('x');
+        appendHexPair(out, (rgb >> 16) & 0xFF);
+        appendHexPair(out, (rgb >> 8) & 0xFF);
+        appendHexPair(out, rgb & 0xFF);
+    }
+
+    private static void appendHexPair(StringBuilder out, int value) {
+        out.append('\u00a7').append(Character.forDigit((value >> 4) & 0xF, 16));
+        out.append('\u00a7').append(Character.forDigit(value & 0xF, 16));
+    }
+
+    private static int lerp(int from, int to, float t) {
+        int ar = (from >> 16) & 0xFF;
+        int ag = (from >> 8) & 0xFF;
+        int ab = from & 0xFF;
+        int br = (to >> 16) & 0xFF;
+        int bg = (to >> 8) & 0xFF;
+        int bb = to & 0xFF;
+        int r = Math.round((float) ar + t * (float) (br - ar));
+        int g = Math.round((float) ag + t * (float) (bg - ag));
+        int b = Math.round((float) ab + t * (float) (bb - ab));
+        return (clamp(r) << 16) | (clamp(g) << 8) | clamp(b);
+    }
+
+    private static int clamp(int value) {
+        return value < 0 ? 0 : (value > 255 ? 255 : value);
     }
 
     /**

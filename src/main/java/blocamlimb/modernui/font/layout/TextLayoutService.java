@@ -433,6 +433,14 @@ public class TextLayoutService {
 
                 i += Character.charCount(codepoint);
                 char formatCode = Character.toLowerCase(text.charAt(i));
+                if (formatCode == 'x' && i + 13 < text.length()) {
+                    int rgb = parseHexColor(text, i + 1);
+                    if (rgb >= 0) {
+                        currentStyle.setColor(0xFF000000 | rgb);
+                        i += 13;
+                        continue;
+                    }
+                }
                 currentStyle.applyFormat(formatCode, baseColor);
                 i++;
                 continue;
@@ -898,8 +906,16 @@ public class TextLayoutService {
             int codepoint = text.codePointAt(index);
             if (codepoint == '§' && index < endExclusive - 1) {
                 index += Character.charCount(codepoint);
-                char formatCode = text.charAt(index);
-                style.applyFormat(Character.toLowerCase(formatCode), baseColor);
+                char formatCode = Character.toLowerCase(text.charAt(index));
+                if (formatCode == 'x' && index + 13 < endExclusive) {
+                    int rgb = parseHexColor(text, index + 1);
+                    if (rgb >= 0) {
+                        style.setColor(0xFF000000 | rgb);
+                        index += 13;
+                        continue;
+                    }
+                }
+                style.applyFormat(formatCode, baseColor);
                 index++;
                 continue;
             }
@@ -911,9 +927,31 @@ public class TextLayoutService {
     private String stripLeadingFormatCodes(String text) {
         int index = 0;
         while (index < text.length() - 1 && text.charAt(index) == '§') {
+            if (Character.toLowerCase(text.charAt(index + 1)) == 'x' && index + 13 < text.length()) {
+                index += 14;
+                continue;
+            }
             index += 2;
         }
         return text.substring(index);
+    }
+
+    /** Parses the six {@code §R§R§G§G§B§B} pairs after a legacy {@code §x}. */
+    private static int parseHexColor(String text, int start) {
+        int rgb = 0;
+        for (int channel = 0; channel < 3; channel++) {
+            int base = start + channel * 4;
+            if (base + 3 >= text.length() || text.charAt(base) != '§' || text.charAt(base + 2) != '§') {
+                return -1;
+            }
+            int high = Character.digit(text.charAt(base + 1), 16);
+            int low = Character.digit(text.charAt(base + 3), 16);
+            if (high < 0 || low < 0) {
+                return -1;
+            }
+            rgb = (rgb << 8) | (high << 4) | low;
+        }
+        return rgb;
     }
 
     /**

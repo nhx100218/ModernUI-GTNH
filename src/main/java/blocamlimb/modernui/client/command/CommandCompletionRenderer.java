@@ -48,13 +48,12 @@ public final class CommandCompletionRenderer {
         int start = model.scrollOffset();
         boolean moreAbove = start > 0;
         boolean moreBelow = start + rows < entries.size();
-        boolean scrolled = moreAbove || moreBelow;
 
-        // 26.3 fills every row with the same colour and keeps a 1px strip above
-        // and below the panel while it can scroll, so the dashes sit on the
-        // panel colour instead of on the world.
-        int panelTop = scrolled ? top - 1 : top;
-        int panelBottom = scrolled ? top + height + 1 : top + height;
+        // The dashed lines are scroll affordances, not a frame/separator. Only
+        // extend the panel and draw a dash on a side that actually has hidden
+        // candidates; a list that fits inside the window has no dashes at all.
+        int panelTop = moreAbove ? top - 1 : top;
+        int panelBottom = moreBelow ? top + height + 1 : top + height;
         Gui.drawRect(left, panelTop, left + width, panelBottom, BACKGROUND);
         if (moreAbove) {
             dashedLine(left, top - 1, width);

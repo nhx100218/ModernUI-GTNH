@@ -26,8 +26,9 @@ public final class ChatCommandSuggestions {
     private static final int MAX_CANDIDATES = 256;
 
     private static final int COLOR_CHAT = 0xE0E0E0;
-    private static final int COLOR_LITERAL = 0xAAAAAA;
+    private static final int COLOR_COMMAND = 0xFFFF55;
     private static final int COLOR_RED = 0xFF5555;
+    private static final int COLOR_COORDINATE = 0x55FFFF;
     /** 26.3 {@code CommandSuggestions.ARGUMENT_STYLES}, keyed by argument index. */
     private static final int[] ARGUMENT_COLORS = {0x55FFFF, 0xFFFF55, 0x55FF55, 0xFF55FF, 0xFFAA00};
 
@@ -258,23 +259,22 @@ public final class ChatCommandSuggestions {
             if (tokenIndex == 0) {
                 commandName = token.startsWith("/")
                         ? token.substring(1).toLowerCase(Locale.ROOT) : token.toLowerCase(Locale.ROOT);
-                // The candidate Tab selected is shown in the bar too, so the
-                // word currently being completed is yellow like the list row.
-                if (current && popupOpen && !commandName.isEmpty()) {
-                    color = ARGUMENT_COLORS[1];
-                } else {
-                    // 1.7.10 has no client-side command tree, so an unknown
-                    // server command must not be shown as invalid.
-                    color = COLOR_LITERAL;
-                }
+                // 26.3 renders the command literal itself in yellow. It stays
+                // yellow while the popup is open as well.
+                color = COLOR_COMMAND;
             } else {
                 int argument = tokenIndex - 1;
                 // While the popup offers candidates for the word being typed,
                 // it is a valid prefix; only finished values can be missing.
                 if (current && popupOpen) {
-                    color = ARGUMENT_COLORS[1];
+                    color = coordinateArgument(commandName, argument, token)
+                            ? COLOR_COORDINATE : ARGUMENT_COLORS[1];
                 } else if (!validArgument(commandName, argument, token)) {
                     color = COLOR_RED;
+                } else if (coordinateArgument(commandName, argument, token)) {
+                    // 26.3 uses one colour for the whole coordinate tuple
+                    // (x/y/z), not one colour per axis.
+                    color = COLOR_COORDINATE;
                 } else {
                     color = ARGUMENT_COLORS[argument % ARGUMENT_COLORS.length];
                 }
@@ -339,6 +339,67 @@ public final class ChatCommandSuggestions {
         }
     }
 
+    /**
+     * True when this argument is one of the coordinate components of a
+     * position-taking command. 26.3 colours the complete x/y/z tuple with the
+     * same aqua, so the three axes no longer look like unrelated arguments.
+     */
+    private static boolean coordinateArgument(String command, int argument, String token) {
+        if (!isCoordinateCommand(command) || !isCoordinateToken(token)) {
+            return false;
+        }
+        // /tp <target> <x> <y> <z>: the target is not a coordinate, even when
+        // it happens to be numeric-looking. The remaining positions are.
+        if (("tp".equals(command) || "teleport".equals(command) || "tpx".equals(command)
+                || "tphere".equals(command)) && argument == 0 && !looksRelative(token)) {
+            return false;
+        }
+        return true;
+    }
+
+    private static boolean isCoordinateCommand(String command) {
+        if (command == null) {
+            return false;
+        }
+        switch (command) {
+            case "tp":
+            case "teleport":
+            case "tpx":
+            case "tphere":
+            case "setblock":
+            case "fill":
+            case "clone":
+            case "summon":
+            case "spawnpoint":
+            case "blockdata":
+            case "execute":
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    private static boolean isCoordinateToken(String token) {
+        if (token == null || token.isEmpty()) {
+            return false;
+        }
+        char first = token.charAt(0);
+        if (first == '~' || first == '^') {
+            return true;
+        }
+        try {
+            Double.parseDouble(token);
+            return true;
+        } catch (NumberFormatException ignored) {
+            return false;
+        }
+    }
+
+    private static boolean looksRelative(String token) {
+        return token != null && !token.isEmpty()
+                && (token.charAt(0) == '~' || token.charAt(0) == '^');
+    }
+
     private static boolean isItem(String token) {
         String id = token;
         int first = id.indexOf(':');
@@ -390,12 +451,20 @@ public final class ChatCommandSuggestions {
      * server.
      */
     public static boolean tabComplete(GuiTextField inputField, boolean backwards) {
-        if (inputField == null || !MODEL.isOpen()) {
+        if (inputField == null) {
             return false;
         }
         String text = inputField.getText();
         if (text == null) {
             return false;
+        }
+        if (!MODEL.isOpen()) {
+            // Opening chat directly with "/" keeps the list hidden until Tab.
+            // Build it now from the cached client/server command tree.
+            onInput(text, inputField.getCursorPosition());
+            if (!MODEL.isOpen()) {
+                return false;
+            }
         }
         int caret = Math.max(0, Math.min(inputField.getCursorPosition(), text.length()));
         int start = wordStart(text, caret);

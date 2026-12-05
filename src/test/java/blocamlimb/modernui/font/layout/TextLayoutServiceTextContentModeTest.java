@@ -52,6 +52,22 @@ public class TextLayoutServiceTextContentModeTest {
     /**
      * 验证原始文本模式的裁剪与换行不会跳过 `§` 后续字符。
      */
+    /**
+     * 1.16+ `§x§R§R§G§G§B§B` must also work outside the MOTD component path;
+     * TabTPS relies on it for the per-character gradient in the tab list.
+     */
+    @Test
+    public void shouldParseLegacyHexColorInMinecraftFormattedMode() {
+        TextLayoutService service = createService();
+
+        List<TextSegment> segments = service.parseSegments("§x§1§2§3§4§5§6A", 0xFFFFFFFF,
+                TextContentMode.MINECRAFT_FORMATTED);
+
+        Assert.assertEquals(1, segments.size());
+        Assert.assertEquals("A", segments.get(0).getText());
+        Assert.assertEquals(0xFF123456, segments.get(0).getStyle().getColor());
+    }
+
     @Test
     public void shouldTreatSectionCodesAsVisibleCharactersInUiLibRawTrimAndWrap() {
         TextLayoutService service = createService('A', '§', 'a', 'B');
