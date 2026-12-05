@@ -26,7 +26,7 @@ public final class ChatCommandSuggestions {
     private static final int MAX_CANDIDATES = 256;
 
     private static final int COLOR_CHAT = 0xE0E0E0;
-    private static final int COLOR_COMMAND = 0xFFFF55;
+    private static final int COLOR_COMMAND = 0xFFFFFF;
     private static final int COLOR_RED = 0xFF5555;
     private static final int COLOR_COORDINATE = 0x55FFFF;
     /** 26.3 {@code CommandSuggestions.ARGUMENT_STYLES}, keyed by argument index. */
@@ -259,8 +259,8 @@ public final class ChatCommandSuggestions {
             if (tokenIndex == 0) {
                 commandName = token.startsWith("/")
                         ? token.substring(1).toLowerCase(Locale.ROOT) : token.toLowerCase(Locale.ROOT);
-                // 26.3 renders the command literal itself in yellow. It stays
-                // yellow while the popup is open as well.
+                // The command literal stays the default white; only the
+                // argument values use the 26.3 argument colour palette.
                 color = COLOR_COMMAND;
             } else {
                 int argument = tokenIndex - 1;
