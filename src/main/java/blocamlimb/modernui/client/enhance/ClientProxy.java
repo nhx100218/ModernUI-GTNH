@@ -22,6 +22,9 @@ public class ClientProxy extends CommonProxy {
         // Remappable 26.3-style debug actions.
         blocamlimb.modernui.client.DebugKeyHandler.install();
         FMLCommonHandler.instance().bus().register(new blocamlimb.modernui.client.DebugKeyHandler());
+        // Angelica-style zoom with a normal Controls key binding. Skipped when
+        // Angelica is present so its own Zoom remains authoritative.
+        blocamlimb.modernui.client.vanilla.ZoomState.init();
         // Per-frame cursor updates for screens that bypass GuiScreen.drawScreen.
         FMLCommonHandler.instance().bus().register(new blocamlimb.modernui.client.MenuCursorTicker());
         // Post-draw separators for Iris' custom list screens.

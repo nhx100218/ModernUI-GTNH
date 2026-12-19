@@ -1,54 +1,71 @@
 package blocamlimb.modernui.mixin.early.enhance;
 
+import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.Constant;
+import org.spongepowered.asm.mixin.injection.ModifyConstant;
+import org.spongepowered.asm.mixin.injection.Redirect;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+
+import blocamlimb.modernui.client.vanilla.ZoomConfig;
+import blocamlimb.modernui.client.vanilla.ZoomMouseFilterExt;
+import blocamlimb.modernui.client.vanilla.ZoomMouseFilterHolder;
 import blocamlimb.modernui.client.vanilla.ZoomState;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.EntityRenderer;
+import net.minecraft.client.settings.GameSettings;
+import net.minecraft.util.MouseFilter;
 
-/** 按 C 缩放：改 FOV、按住时隐藏手臂、按倍率降低视角灵敏度。 */
+/**
+ * Zoom FOV, sensitivity and cinematic-camera hooks, ported from Angelica's
+ * {@code MixinEntityRenderer_Zoom}. Registered only when Angelica is absent.
+ */
 @Mixin(EntityRenderer.class)
-public abstract class MixinEntityRendererZoom {
+public abstract class MixinEntityRendererZoom implements ZoomMouseFilterHolder {
 
     @Shadow
-    private float fovModifierHand;
+    private MouseFilter mouseFilterXAxis;
 
     @Shadow
-    private Minecraft mc;
+    private MouseFilter mouseFilterYAxis;
 
-    @Inject(method = "updateFovModifierHand", at = @At("RETURN"))
-    private void modernui$zoomFov(CallbackInfo ci) {
-        float zoom = ZoomState.update();
-        if (zoom > 1.0001F) {
-            fovModifierHand /= zoom;
-        }
+    @ModifyReturnValue(method = "getFOVModifier", at = @At("RETURN"))
+    private float modernui$modifyFOV(float original) {
+        final float current = ZoomState.current();
+        return current > 1.0001F ? original / current : original;
     }
 
-    // 在读取原始鼠标增量之后、计算朝向之前缩放（晚于 lwjgl3ify 的 MouseHelper 注入）。
-    @Inject(method = "updateCameraAndRender", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/util/MouseHelper;mouseXYChange()V", shift = At.Shift.AFTER))
-    private void modernui$scaleMouse(float partialTicks, CallbackInfo ci) {
-        float zoom = ZoomState.current();
-        if (zoom <= 1.0001F || mc == null || mc.mouseHelper == null) {
-            return;
+    @ModifyConstant(method = "updateCameraAndRender", constant = @Constant(floatValue = 8.0F), require = 0)
+    private float modernui$modifyMouseSensitivity(float original) {
+        if (ZoomState.isZoomKeyPressed()) {
+            return original / (1.0F + 0.2F * (ZoomState.getZoom() - ZoomState.ZOOM_MIN));
         }
-        // 额外再慢一点
-        zoom *= Math.max(1.0F, blocamlimb.modernui.client.vanilla.ZoomConfig.sensitivity);
-        // lwjgl3ify 下视角走 FloatMouseHelper 的 float 增量，两个都缩放。
-        blocamlimb.modernui.client.vanilla.Lwjgl3ifyMouseCompat.scale(mc.mouseHelper, zoom);
-        mc.mouseHelper.deltaX = Math.round(mc.mouseHelper.deltaX / zoom);
-        mc.mouseHelper.deltaY = Math.round(mc.mouseHelper.deltaY / zoom);
+        return original;
     }
 
-    // 按住即隐藏，不等待视角完全恢复。
-    @Inject(method = "renderHand", at = @At("HEAD"), cancellable = true)
-    private void modernui$hideHand(float partialTicks, int xOffset, CallbackInfo ci) {
-        if (ZoomState.isActive()) {
-            ci.cancel();
+    @Redirect(method = { "updateRenderer", "updateCameraAndRender" },
+            at = @At(value = "FIELD",
+                    target = "Lnet/minecraft/client/settings/GameSettings;smoothCamera:Z",
+                    opcode = Opcodes.GETFIELD),
+            require = 0)
+    private boolean modernui$checkZoomEnablement(GameSettings settings) {
+        if (ZoomConfig.cinematic) {
+            return settings.smoothCamera || ZoomState.isZoomedIn();
+        }
+        return settings.smoothCamera;
+    }
+
+    @Override
+    public void modernui$resetMouseFilters() {
+        reset(mouseFilterXAxis);
+        reset(mouseFilterYAxis);
+    }
+
+    private static void reset(MouseFilter filter) {
+        if (filter instanceof ZoomMouseFilterExt) {
+            ((ZoomMouseFilterExt) filter).modernui$reset();
         }
     }
 }

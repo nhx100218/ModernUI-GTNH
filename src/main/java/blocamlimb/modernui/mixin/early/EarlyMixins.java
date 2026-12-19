@@ -67,13 +67,18 @@ public class EarlyMixins implements IFMLLoadingPlugin {
                 mixins.add("debug.MixinAngelicaDebugOptionsTooltip");
                 mixins.add("debug.MixinAngelicaDebugOptionsSmoothScroll");
                 mixins.add("debug.MixinAngelicaDebugKeyHandler");
+            } else {
+                // Angelica ships its own Zoom and controls the same vanilla
+                // hooks. Only install ModernUI's zoom when Angelica is absent.
+                mixins.add("enhance.MixinEntityRendererZoom");
+                mixins.add("enhance.MixinMinecraftZoom");
+                mixins.add("enhance.MixinMouseFilterZoom");
             }
             // Merged enhancement
             mixins.add("enhance.MixinGuiScreenTooltip");
             mixins.add("enhance.MixinGuiSlotSmoothScroll");
             mixins.add("enhance.MixinEntityRendererScreenTransition");
             mixins.add("enhance.MixinEntityRendererWorldSkip");
-            mixins.add("enhance.MixinEntityRendererZoom");
             mixins.add("enhance.MixinGuiNewChat");
             mixins.add("enhance.MixinMinecraftUnfocused");
             mixins.add("enhance.MixinGameSettingsUnfocused");

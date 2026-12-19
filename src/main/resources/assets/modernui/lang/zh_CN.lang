@@ -83,17 +83,15 @@ modernui.config.screentransition.scale.tooltip=位移缩放。
 
 modernui.config.cat.zoom=缩放
 modernui.config.zoom.enabled=启用缩放
-modernui.config.zoom.enabled.tooltip=按住按键缩放。
+modernui.config.zoom.enabled.tooltip=按住缩放键进行缩放；可在“控制 > ModernUI”中修改按键，按住时滚轮可调整倍率。
 modernui.config.zoom.factor=缩放倍率
-modernui.config.zoom.factor.tooltip=缩放倍率。
+modernui.config.zoom.factor.tooltip=松开放大键或打开界面时恢复的默认缩放倍率（1-64）。
 modernui.config.zoom.smooth=平滑缩放
 modernui.config.zoom.smooth.tooltip=平滑过渡。
 modernui.config.zoom.speed=过渡速度
-modernui.config.zoom.speed.tooltip=过渡速度。
-modernui.config.zoom.sensitivity=灵敏度减速
-modernui.config.zoom.sensitivity.tooltip=缩放时灵敏度额外减速系数(越大越慢)。
-modernui.config.zoom.keyCode=按键码
-modernui.config.zoom.keyCode.tooltip=触发缩放的 LWJGL 键码(默认 46=C)。
+modernui.config.zoom.speed.tooltip=平滑缩放过渡速度。
+modernui.config.zoom.cinematic=电影镜头缩放
+modernui.config.zoom.cinematic.tooltip=缩放时使用平滑的电影镜头移动。
 
 modernui.config.cat.chat=聊天
 modernui.config.chat.headsEnabled=聊天头像
@@ -285,3 +283,6 @@ key.modernui.debug.gamemode=切换游戏模式
 key.modernui.debug.fpsGraph=切换 FPS 图表
 
 key.modernui.debug.angelicaOptions=Angelica 调试选项
+
+key.categories.modernui=ModernUI
+key.modernui.zoom=缩放

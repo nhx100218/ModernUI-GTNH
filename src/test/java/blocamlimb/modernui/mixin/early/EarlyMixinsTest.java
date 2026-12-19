@@ -40,6 +40,10 @@ public class EarlyMixinsTest {
         // The merged enhancement early mixins are loaded from the same config.
         Assert.assertTrue(mixins.contains("enhance.MixinGuiNewChat"));
         Assert.assertTrue(mixins.contains("enhance.MixinGuiSlotSmoothScroll"));
+        // ModernUI owns zoom only when Angelica is absent.
+        Assert.assertTrue(mixins.contains("enhance.MixinEntityRendererZoom"));
+        Assert.assertTrue(mixins.contains("enhance.MixinMinecraftZoom"));
+        Assert.assertTrue(mixins.contains("enhance.MixinMouseFilterZoom"));
     }
 
     @Test
@@ -60,6 +64,10 @@ public class EarlyMixinsTest {
         Assert.assertTrue(clientMixins.contains("nametag.MixinAngelicaPlayerNameTagReplay"));
         Assert.assertTrue("Angelica must install the TESR replay guard",
                 clientMixins.contains("tesr.MixinAngelicaTesrBatchReplay"));
+        // Angelica owns zoom when present; ModernUI's zoom hooks must be absent.
+        Assert.assertFalse(clientMixins.contains("enhance.MixinEntityRendererZoom"));
+        Assert.assertFalse(clientMixins.contains("enhance.MixinMinecraftZoom"));
+        Assert.assertFalse(clientMixins.contains("enhance.MixinMouseFilterZoom"));
 
         List<String> serverMixins = EarlyMixins.buildMixinsForSide(Side.SERVER, true);
         assertNoNameTagMixins(serverMixins);

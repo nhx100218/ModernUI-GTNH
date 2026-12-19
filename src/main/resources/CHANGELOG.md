@@ -1,5 +1,19 @@
 # CHANGELOG
 
+## [2.1.1] - 2026-12-19
+
+### English
+
+#### Changed
+
+- Zoom was ported from Angelica (`Zoom`, `MixinEntityRenderer_Zoom`, `MixinMinecraft_Zoom`, `MixinMouseFilter`): the trigger is a registered key binding in Controls, the mouse wheel changes zoom from 1x to 64x and is consumed while held, FOV uses smoothed current zoom, sensitivity uses Angelica's `1 + 0.2 * (zoom - 1)` formula, cinematic camera is optional, and releasing the key or opening a GUI resets zoom and mouse filters. ModernUI's zoom key binding and zoom mixins are not installed when Angelica is present; the old hardcoded C keyCode and sensitivity config fields were removed.
+
+### 中文
+
+#### 变更
+
+- 缩放从 Angelica 移植（`Zoom`、`MixinEntityRenderer_Zoom`、`MixinMinecraft_Zoom`、`MixinMouseFilter`）：触发键改为“控制”中的普通按键绑定，按住时滚轮在 1x-64x 间调整倍率并消费滚轮事件，FOV 使用平滑后的当前倍率，灵敏度使用 Angelica 的 `1 + 0.2 * (zoom - 1)` 公式，可选电影镜头，松开按键或打开界面会重置缩放与鼠标滤波。检测到 Angelica 时不注册 ModernUI 缩放按键与缩放 Mixin；旧的写死 C 键码和灵敏度配置字段已移除。
+
 ## [2.1.0] - 2026-12-05
 
 ### English

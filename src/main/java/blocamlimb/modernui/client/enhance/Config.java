@@ -67,11 +67,10 @@ public final class Config {
                 .section("zoom")
                     .title(tr.apply("modernui.config.cat.zoom"))
                     .bool("enabled").defaultValue(blocamlimb.modernui.client.vanilla.ZoomConfig.enabled).label(l(tr, "zoom", "enabled")).helper(h(tr, "zoom", "enabled")).build()
-                    .number("factor").defaultValue(Double.valueOf(blocamlimb.modernui.client.vanilla.ZoomConfig.factor)).range(1, 20).slider().label(l(tr, "zoom", "factor")).helper(h(tr, "zoom", "factor")).build()
+                    .number("factor").defaultValue(Double.valueOf(blocamlimb.modernui.client.vanilla.ZoomConfig.factor)).range(1, 64).slider().label(l(tr, "zoom", "factor")).helper(h(tr, "zoom", "factor")).build()
                     .bool("smooth").defaultValue(blocamlimb.modernui.client.vanilla.ZoomConfig.smooth).label(l(tr, "zoom", "smooth")).helper(h(tr, "zoom", "smooth")).build()
                     .number("speed").defaultValue(Double.valueOf(blocamlimb.modernui.client.vanilla.ZoomConfig.speed)).range(0.02, 1).slider().label(l(tr, "zoom", "speed")).helper(h(tr, "zoom", "speed")).build()
-                    .number("sensitivity").defaultValue(Double.valueOf(blocamlimb.modernui.client.vanilla.ZoomConfig.sensitivity)).range(1, 5).slider().label(l(tr, "zoom", "sensitivity")).helper(h(tr, "zoom", "sensitivity")).build()
-                    .integer("keyCode").defaultValue(Long.valueOf(blocamlimb.modernui.client.vanilla.ZoomConfig.keyCode)).range(0, 255).slider().label(l(tr, "zoom", "keyCode")).helper(h(tr, "zoom", "keyCode")).build()
+                    .bool("cinematic").defaultValue(blocamlimb.modernui.client.vanilla.ZoomConfig.cinematic).label(l(tr, "zoom", "cinematic")).helper(h(tr, "zoom", "cinematic")).build()
                 .endSection()
                 .section("chat")
                     .title(tr.apply("modernui.config.cat.chat"))
@@ -195,8 +194,7 @@ public final class Config {
         blocamlimb.modernui.client.vanilla.ZoomConfig.factor = (float) authority.getNumber("zoom.factor");
         blocamlimb.modernui.client.vanilla.ZoomConfig.smooth = authority.getBool("zoom.smooth");
         blocamlimb.modernui.client.vanilla.ZoomConfig.speed = (float) authority.getNumber("zoom.speed");
-        blocamlimb.modernui.client.vanilla.ZoomConfig.sensitivity = (float) authority.getNumber("zoom.sensitivity");
-        blocamlimb.modernui.client.vanilla.ZoomConfig.keyCode = (int) Math.round(authority.getNumber("zoom.keyCode"));
+        blocamlimb.modernui.client.vanilla.ZoomConfig.cinematic = authority.getBool("zoom.cinematic");
 
         blocamlimb.modernui.client.vanilla.ChatConfig.headsEnabled = authority.getBool("chat.headsEnabled");
         blocamlimb.modernui.client.vanilla.ChatConfig.headSize = (float) authority.getNumber("chat.headSize");

@@ -83,17 +83,15 @@ modernui.config.screentransition.scale.tooltip=Transition scale.
 
 modernui.config.cat.zoom=Zoom
 modernui.config.zoom.enabled=Enable Zoom
-modernui.config.zoom.enabled.tooltip=Hold the key to zoom.
+modernui.config.zoom.enabled.tooltip=Hold the zoom key to zoom. Bind it in Controls > ModernUI; the mouse wheel changes zoom while held.
 modernui.config.zoom.factor=Zoom Factor
-modernui.config.zoom.factor.tooltip=Zoom magnification.
+modernui.config.zoom.factor.tooltip=Default zoom level restored when the key is released or a GUI opens (1-64).
 modernui.config.zoom.smooth=Smooth Zoom
 modernui.config.zoom.smooth.tooltip=Smooth zoom transition.
 modernui.config.zoom.speed=Transition Speed
-modernui.config.zoom.speed.tooltip=Zoom transition speed.
-modernui.config.zoom.sensitivity=Sensitivity Slowdown
-modernui.config.zoom.sensitivity.tooltip=Extra sensitivity slowdown while zooming (higher is slower).
-modernui.config.zoom.keyCode=Key Code
-modernui.config.zoom.keyCode.tooltip=LWJGL key code to trigger zoom (default 46=C).
+modernui.config.zoom.speed.tooltip=Smooth zoom transition speed.
+modernui.config.zoom.cinematic=Cinematic Camera Zoom
+modernui.config.zoom.cinematic.tooltip=Use smooth cinematic camera movement while zooming.
 
 modernui.config.cat.chat=Chat
 modernui.config.chat.headsEnabled=Chat Heads
@@ -285,3 +283,6 @@ key.modernui.debug.gamemode=Gamemode Switcher
 key.modernui.debug.fpsGraph=Toggle FPS Graph
 
 key.modernui.debug.angelicaOptions=Angelica Debug Options
+
+key.categories.modernui=ModernUI
+key.modernui.zoom=Zoom
