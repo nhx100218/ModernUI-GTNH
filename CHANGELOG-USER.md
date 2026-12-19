@@ -10,13 +10,13 @@ kept in `CHANGELOG.md`.
 
 #### Improved
 
-- Zoom now matches Angelica's zoom: bind a key in Controls, hold it to zoom, scroll the mouse wheel to adjust magnification from 1x to 64x, and release the key or open a GUI to reset. If Angelica is installed, ModernUI's zoom is disabled automatically so Angelica's Zoom owns the feature and the C-key conflict no longer occurs.
+- Zoom now uses Angelica's zoom behavior: bind a key in Controls, hold it to zoom, scroll to change magnification from 1x to 64x, and release the key or open a GUI to reset. ModernUI's zoom is disabled automatically when Angelica is installed.
 
 ### 中文
 
 #### 改进
 
-- 缩放改为 Angelica 同款逻辑：在“控制”中绑定按键后按住缩放，按住时滚轮可在 1x-64x 之间调整倍率，松开按键或打开界面会自动重置。检测到 Angelica 时自动停用 ModernUI 缩放，由 Angelica 的 Zoom 接管，不再出现 C 键冲突。
+- 缩放改用 Angelica 同款逻辑：在“控制”中绑定按键后按住缩放，滚轮可调 1x-64x 倍率，松开按键或打开界面自动重置。检测到 Angelica 时自动停用 ModernUI 缩放。
 
 ## [2.1.0] - 2026-12-05
 
