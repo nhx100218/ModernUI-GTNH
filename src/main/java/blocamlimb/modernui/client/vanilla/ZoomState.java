@@ -41,8 +41,13 @@ public final class ZoomState {
 
     private static final String ANGELICA_TWEAKER = "com.gtnewhorizons.angelica.loading.AngelicaTweaker";
 
-    private static final KeyBinding ZOOM_KEY = new KeyBinding(
-            "key.modernui.zoom", Keyboard.KEY_NONE, "key.categories.modernui");
+    /**
+     * Created only after Angelica detection in {@link #init()}. Constructing a
+     * KeyBinding at class-init time would add its category to the global
+     * category set even when ModernUI zoom is disabled, which makes vanilla
+     * GuiKeyBindingList allocate an extra null row and crash on mouse release.
+     */
+    private static KeyBinding zoomKey;
 
     private static float zoom = ZoomConfig.factor;
     private static float currentZoom = 1.0F;
@@ -69,7 +74,8 @@ public final class ZoomState {
             return;
         }
         initialized = true;
-        ClientRegistry.registerKeyBinding(ZOOM_KEY);
+        zoomKey = new KeyBinding("key.modernui.zoom", Keyboard.KEY_NONE, "key.categories.modernui");
+        ClientRegistry.registerKeyBinding(zoomKey);
         ZoomEvents events = new ZoomEvents();
         FMLCommonHandler.instance().bus().register(events);
         MinecraftForge.EVENT_BUS.register(events);
@@ -103,7 +109,7 @@ public final class ZoomState {
 
     /** @return the registered zoom key binding (for diagnostics/tests). */
     public static KeyBinding getKeyBinding() {
-        return ZOOM_KEY;
+        return zoomKey;
     }
 
     /** @return true when ModernUI zoom is allowed to run. */
@@ -128,7 +134,7 @@ public final class ZoomState {
 
     /** @return true while the key binding is pressed (used for sensitivity). */
     public static boolean isZoomKeyPressed() {
-        return isEnabled() && ZOOM_KEY.getIsKeyPressed();
+        return isEnabled() && zoomKey != null && zoomKey.getIsKeyPressed();
     }
 
     /** Compatibility alias used by zoom mixins. */
@@ -196,14 +202,14 @@ public final class ZoomState {
     }
 
     private static void handleKeyEvent() {
-        if (!isEnabled() || ZOOM_KEY.getKeyCode() == Keyboard.KEY_NONE) {
+        if (!isEnabled() || zoomKey == null || zoomKey.getKeyCode() == Keyboard.KEY_NONE) {
             return;
         }
         final Minecraft mc = Minecraft.getMinecraft();
         if (mc == null || mc.currentScreen != null) {
             return;
         }
-        if (ZOOM_KEY.getIsKeyPressed()) {
+        if (zoomKey.getIsKeyPressed()) {
             zoomEnabled = true;
         } else if (zoomEnabled) {
             resetZoom();

@@ -4,6 +4,22 @@ This file is written for players. It is used by the in-game changelog, GitHub
 Release notes and the CurseForge file page. The detailed developer history is
 kept in `CHANGELOG.md`.
 
+## [2.1.2] - 2027-01-01
+
+### English
+
+#### Fixed
+
+- The enchanting table's galactic runes are no longer replaced by ModernUI's normal font.
+- Opening Options > Controls no longer crashes on mouse release when Angelica is installed; ModernUI's zoom key binding is now created only after the Angelica check.
+
+### 中文
+
+#### 修复
+
+- 附魔台的银河字母符文不再被 ModernUI 普通字体替换。
+- 安装 Angelica 时，打开 选项 > 控制 后松开鼠标不再崩溃；ModernUI 的缩放按键只在确认没有 Angelica 后才创建。
+
 ## [2.1.1] - 2026-12-19
 
 ### English

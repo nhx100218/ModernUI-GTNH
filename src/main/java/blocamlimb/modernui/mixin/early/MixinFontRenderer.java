@@ -10,9 +10,11 @@ import blocamlimb.modernui.font.api.DefaultFontRendererAdapter;
 import blocamlimb.modernui.font.config.FontConfig;
 import blocamlimb.modernui.font.event.FontReloadRequest;
 import blocamlimb.modernui.font.glyph.VanillaUnicodeGlyphSource;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.resources.IResourceManager;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -27,8 +29,23 @@ public abstract class MixinFontRenderer {
     private static final FontRendererFallbackInvoker modernui$fontInvoker =
             FontRendererFallbackInvoker.getInstance();
 
+    /**
+     * Vanilla draws enchanting-table runes with the dedicated
+     * {@link Minecraft#standardGalacticFontRenderer} (ascii_sga.png). That
+     * renderer must keep the vanilla SGA glyph pipeline; replacing it with the
+     * normal UI font turns the runes into readable words.
+     */
+    @Unique
+    private boolean modernui$isGalacticFont() {
+        Minecraft mc = Minecraft.getMinecraft();
+        return mc != null && mc.standardGalacticFontRenderer == (Object) this;
+    }
+
     @Inject(method = "onResourceManagerReload", at = @At("RETURN"))
     public void onResourceManagerReload(IResourceManager resourceManager, CallbackInfo ci) {
+        if (modernui$isGalacticFont()) {
+            return;
+        }
         VanillaUnicodeGlyphSource.clearCache();
         FontService.getInstance().reload(new FontReloadRequest("resource_manager_reload"));
         if (FontConfig.replaceOrigin) {
@@ -38,6 +55,9 @@ public abstract class MixinFontRenderer {
 
     @Inject(method = "drawSplitString", at = @At("HEAD"), cancellable = true)
     public void drawSplitString(String text, int x, int y, int wrapWidth, int textColor, CallbackInfo ci) {
+        if (modernui$isGalacticFont()) {
+            return;
+        }
         if (modernui$fontInvoker.drawSplitString(text, x, y, wrapWidth, textColor)) {
             ci.cancel();
         }
@@ -45,6 +65,9 @@ public abstract class MixinFontRenderer {
 
     @Inject(method = "drawString(Ljava/lang/String;III)I", at = @At("HEAD"), cancellable = true)
     public void drawString(String text, int x, int y, int color, CallbackInfoReturnable<Integer> cir) {
+        if (modernui$isGalacticFont()) {
+            return;
+        }
         InvocationResult<Integer> result = modernui$fontInvoker.drawString(text, x, y, color, false);
         if (result.isHandled()) {
             cir.setReturnValue(result.getValue());
@@ -56,6 +79,9 @@ public abstract class MixinFontRenderer {
 
     @Inject(method = "drawString(Ljava/lang/String;IIIZ)I", at = @At("HEAD"), cancellable = true)
     public void drawString(String text, int x, int y, int color, boolean dropShadow, CallbackInfoReturnable<Integer> cir) {
+        if (modernui$isGalacticFont()) {
+            return;
+        }
         InvocationResult<Integer> result = modernui$fontInvoker.drawString(text, x, y, color, dropShadow);
         if (result.isHandled()) {
             cir.setReturnValue(result.getValue());
@@ -66,6 +92,9 @@ public abstract class MixinFontRenderer {
 
     @Inject(method = "drawStringWithShadow", at = @At("HEAD"), cancellable = true)
     public void drawStringWithShadow(String text, int x, int y, int color, CallbackInfoReturnable<Integer> cir) {
+        if (modernui$isGalacticFont()) {
+            return;
+        }
         InvocationResult<Integer> result = modernui$fontInvoker.drawString(text, x, y, color, true);
         if (result.isHandled()) {
             cir.setReturnValue(result.getValue());
@@ -80,6 +109,9 @@ public abstract class MixinFontRenderer {
     // 原版方法体执行无任何绘制输出，cancel 只会额外缩小与依赖原版体副作用的其他注入共存面。
     @Inject(method = "getStringWidth", at = @At("HEAD"), cancellable = true)
     public void getStringWidth(String text, CallbackInfoReturnable<Integer> cir) {
+        if (modernui$isGalacticFont()) {
+            return;
+        }
         InvocationResult<Integer> result = modernui$fontInvoker.getStringWidth(text);
         if (result.isHandled()) {
             cir.setReturnValue(result.getValue());
@@ -88,6 +120,9 @@ public abstract class MixinFontRenderer {
 
     @Inject(method = "listFormattedStringToWidth", at = @At("HEAD"), cancellable = true)
     public void listFormattedStringToWidth(String text, int wrapWidth, CallbackInfoReturnable<List<String>> cir) {
+        if (modernui$isGalacticFont()) {
+            return;
+        }
         InvocationResult<List<String>> result = modernui$fontInvoker.listFormattedStringToWidth(text, wrapWidth);
         if (result.isHandled()) {
             cir.setReturnValue(result.getValue());
@@ -96,6 +131,9 @@ public abstract class MixinFontRenderer {
 
     @Inject(method = "splitStringWidth", at = @At("HEAD"), cancellable = true)
     public void splitStringWidth(String text, int wrapWidth, CallbackInfoReturnable<Integer> cir) {
+        if (modernui$isGalacticFont()) {
+            return;
+        }
         InvocationResult<Integer> result = modernui$fontInvoker.splitStringWidth(text, wrapWidth);
         if (result.isHandled()) {
             cir.setReturnValue(result.getValue());
@@ -104,6 +142,9 @@ public abstract class MixinFontRenderer {
 
     @Inject(method = "trimStringToWidth(Ljava/lang/String;I)Ljava/lang/String;", at = @At("HEAD"), cancellable = true)
     public void trimStringToWidth(String text, int width, CallbackInfoReturnable<String> cir) {
+        if (modernui$isGalacticFont()) {
+            return;
+        }
         InvocationResult<String> result = modernui$fontInvoker.trimStringToWidth(text, width);
         if (result.isHandled()) {
             cir.setReturnValue(result.getValue());
@@ -112,6 +153,9 @@ public abstract class MixinFontRenderer {
 
     @Inject(method = "trimStringToWidth(Ljava/lang/String;IZ)Ljava/lang/String;", at = @At("HEAD"), cancellable = true)
     public void trimStringToWidth(String text, int width, boolean reverse, CallbackInfoReturnable<String> cir) {
+        if (modernui$isGalacticFont()) {
+            return;
+        }
         InvocationResult<String> result = modernui$fontInvoker.trimStringToWidth(text, width, reverse);
         if (result.isHandled()) {
             cir.setReturnValue(result.getValue());
@@ -127,6 +171,9 @@ public abstract class MixinFontRenderer {
             at = @At("HEAD"), cancellable = true, remap = false, require = 0)
     public void modernui$drawAngelicaBatched(String text, int x, int y, int color, boolean dropShadow,
             CallbackInfoReturnable<Integer> cir) {
+        if (modernui$isGalacticFont()) {
+            return;
+        }
         if (!FontConfig.replaceOrigin || !AngelicaBatchTextQueue.shouldCapture()) {
             return;
         }

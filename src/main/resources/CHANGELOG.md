@@ -1,5 +1,21 @@
 # CHANGELOG
 
+## [2.1.2] - 2027-01-01
+
+### English
+
+#### Fixed
+
+- `MixinFontRenderer` bypasses the vanilla `standardGalacticFontRenderer` (`textures/font/ascii_sga.png`) in all draw/measure hooks, restoring the enchanting-table Standard Galactic Alphabet runes.
+- `ZoomState` no longer constructs a `KeyBinding` during class initialization; the zoom key binding is created only in `init()` after the Angelica check, so the `key.categories.modernui` category is not left without registered entries (fixes the vanilla `GuiKeyBindingList` NPE when releasing the mouse in Controls).
+
+### 中文
+
+#### 修复
+
+- `MixinFontRenderer` 在所有绘制/度量注入中跳过原版 `standardGalacticFontRenderer`（`textures/font/ascii_sga.png`），恢复附魔台的银河字母符文。
+- `ZoomState` 不再在类静态初始化时构造 `KeyBinding`；缩放按键只在确认没有 Angelica 后的 `init()` 中创建，避免 `key.categories.modernui` 分类没有已注册按键（修复在控制界面松开鼠标时的原版 `GuiKeyBindingList` 空指针崩溃）。
+
 ## [2.1.1] - 2026-12-19
 
 ### English
